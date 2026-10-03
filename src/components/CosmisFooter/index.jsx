@@ -1,12 +1,11 @@
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
-import topographyBg from "@/assets/svgs/topography.svg";
 import SocialLinks from "../SocialLinks";
-import Newsletter from "../Newsletter";
 import WhatImListeningTo from "../WhatImListeningTo";
-import { motion, useAnimation, useInView, useMotionValue, useReducedMotion, useSpring } from "framer-motion";
+import { motion, useAnimation, useInView, useReducedMotion } from "framer-motion";
 import Link from "next/link";
+import HorizonFooter from "./HorizonFooter";
 
 const footerWavePaths = {
   flat: "M 0 100 V 100 Q 50 100 100 100 V 100 z",
@@ -14,20 +13,13 @@ const footerWavePaths = {
   filled: "M 0 100 V 0 Q 50 0 100 0 V 100 z",
 };
 
-function CosmicFooter({ variant = "default" }) {
+function ClassicFooter({ variant }) {
   const [isHovered, setIsHovered] = useState(false);
   const [waveActive, setWaveActive] = useState(false);
   const footerRef = useRef(null);
   const footerInView = useInView(footerRef, { once: true, amount: 0.2 });
   const controls = useAnimation();
-  const [bgLoaded, setBgLoaded] = useState(false);
   const shouldReduceMotion = useReducedMotion();
-
-  // Framer Motion values for pattern parallax
-  const patternX = useMotionValue(0);
-  const patternY = useMotionValue(0);
-  const springX = useSpring(patternX, { stiffness: 100, damping: 30 });
-  const springY = useSpring(patternY, { stiffness: 100, damping: 30 });
 
   // Theme configuration based on variant
   const themeConfig = {
@@ -55,27 +47,14 @@ function CosmicFooter({ variant = "default" }) {
 
   const theme = themeConfig[variant] || themeConfig.default;
 
-  // Handle mouse movement for pattern parallax
+  // The wave rises while the pointer is near the bottom edge
   const handleMouseMove = (e) => {
     if (!footerRef.current || !isHovered) return;
-    const { left, top, width, height } = footerRef.current.getBoundingClientRect();
-    patternX.set(((e.clientX - left) / width - 0.5) * 25);
-    patternY.set(((e.clientY - top) / height - 0.5) * 25);
+    const { top, height } = footerRef.current.getBoundingClientRect();
 
     const bottomHoverDepth = Math.min(150, height * 0.42);
     setWaveActive(e.clientY - top > height - bottomHoverDepth);
   };
-
-  // Lazy load the background pattern (only for default variant)
-  useEffect(() => {
-    if (footerInView && variant === "default") {
-      const image = new Image();
-      image.src = topographyBg.src;
-      image.onload = () => {
-        setBgLoaded(true);
-      };
-    }
-  }, [footerInView, variant]);
 
   // Animate content when in view
   useEffect(() => {
@@ -157,24 +136,6 @@ function CosmicFooter({ variant = "default" }) {
         }}
         onMouseMove={handleMouseMove}
       >
-        {/* Background div with repeating pattern - only for default variant */}
-        {variant === "default" && (
-          <motion.div
-            className="pattern-bg absolute inset-0 w-full h-full"
-            animate={{ opacity: isHovered ? 0.4 : 0, scale: isHovered ? 1.1 : 1 }}
-            transition={{ duration: 0.4, ease: "easeInOut" }}
-            style={{
-              backgroundImage: bgLoaded ? `url(${topographyBg.src})` : "none",
-              backgroundRepeat: "repeat",
-              backgroundSize: "400px 400px",
-              mixBlendMode: "soft-light",
-              transformOrigin: "center center",
-              x: springX,
-              y: springY,
-            }}
-          />
-        )}
-
         <motion.svg
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 z-0 h-full w-full"
@@ -320,11 +281,6 @@ function CosmicFooter({ variant = "default" }) {
                 <SocialLinks variant={variant} />
               </motion.div>
               
-              {/* Newsletter Subscription */}
-              <motion.div variants={itemVariants} className="mb-4">
-                <Newsletter variant={variant} />
-              </motion.div>
-              
               <motion.p variants={itemVariants} className={`text-sm ${theme.textSecondary} ${variant === "editorial" ? "font-light" : ""}`}>
                 Feel free to reach out through social media
               </motion.p>
@@ -371,6 +327,11 @@ function CosmicFooter({ variant = "default" }) {
       </motion.footer>
     </div>
   );
+}
+
+// The home page ends on the long exposure; the blog keeps the quiet editorial footer.
+function CosmicFooter({ variant = "default" }) {
+  return variant === "editorial" ? <ClassicFooter variant={variant} /> : <HorizonFooter />;
 }
 
 export default CosmicFooter;

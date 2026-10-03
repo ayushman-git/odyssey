@@ -26,7 +26,7 @@ const MyStack = dynamic(() => import("@/components/MyStack"), {
 });
 const CosmicFooter = dynamic(() => import("@/components/CosmisFooter"), {
   ssr: false,
-  loading: () => <div className="h-[420px]" />,
+  loading: () => <div className="h-[900px]" />,
 });
 
 export default function Home() {
@@ -86,8 +86,8 @@ export default function Home() {
 
         <DeferredClientSection
           id="my-stack"
-          className="py-10 relative z-20 bg-black bg-[radial-gradient(circle_at_center,rgba(59,130,246,0.08),transparent_70%)]"
-          placeholderClassName="h-[620px]"
+          className="py-28 md:py-44 relative z-20 bg-black"
+          placeholderClassName="h-[1100px]"
           rootMargin="500px"
         >
           <MyStack />
@@ -95,7 +95,7 @@ export default function Home() {
 
         <DeferredClientSection
           className="bg-black"
-          placeholderClassName="h-[420px]"
+          placeholderClassName="h-[900px]"
           rootMargin="500px"
         >
           <CosmicFooter />
