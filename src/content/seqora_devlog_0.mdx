@@ -3,13 +3,11 @@ author: Ayushman
 title: "Devlog 0: Why I Built a Database Client"
 type: Devlog
 date: 20-10-2026
-cover_img: ""
+cover_img: /articles/seqora/cover.jpg
 showAside: true
 hidden: false
 introduction: For the past few months I have been building Seqora, a desktop database client, almost entirely with AI. This first devlog covers why I started, what it is, how it is built, and what I think separates software made with care from software that merely exists.
 ---
-
-{/* TODO: add a cover_img before publishing (the hero and cards require one) */}
 
 <Block>
 For the past few months I have been building Seqora, a desktop database client, almost entirely with AI, and I want to write down how that went while it is still fresh. This is the first devlog. It covers why I started, what the thing is, how it is built, and what I think separates software made with care from software that merely exists.
@@ -32,12 +30,10 @@ That prototype grew into Seqora. The first commit in the real repo is from 28 Ju
 
 Seqora is a desktop database client for PostgreSQL, MySQL, MariaDB and SQLite. Mac and Windows today, Linux soon. Version 0.4.2 as I write this, 750 commits in.
 
-{/* TODO: Screenshot — the main window. Data grid on the left, schema pane on the right, command palette open.
 <figure style={{ margin: "72px 0px" }}>
-  <img src="" alt="Seqora's main window with the data grid, schema pane and command palette open" style={{ borderRadius: "8px", margin: "24px auto" }} />
-  <Figcaption>Fig.1 - Seqora's main window, with the command palette open</Figcaption>
+  <img src="/articles/seqora/ctrl-p-palette.webp" alt="Seqora's main window with a SQLite sample database open and the Ctrl+P palette searching tables for 'ca'" style={{ borderRadius: "8px", margin: "24px auto" }} />
+  <Figcaption>Fig.1 - The main window, with the Ctrl+P palette open over the data grid</Figcaption>
 </figure>
-*/}
 
 The short version of what it does:
 
@@ -86,7 +82,11 @@ The formal decision record in the repo lists React, Vue, Solid and a Rust-only U
 <Block>
 ## How it is built
 
-{/* TODO: Excalidraw — webview on the left, Rust core in the middle, the four database drivers on the right. Arrows for commands going right and events coming back. */}
+<figure style={{ margin: "72px 0px" }}>
+  <img className="dark:hidden" src="/articles/seqora/architecture-light.svg" alt="Seqora's architecture: a Svelte 5 webview sends commands to a Rust core on Tauri 2, which talks to PostgreSQL, MySQL, MariaDB and SQLite through native drivers and sends events back" style={{ borderRadius: "8px", margin: "24px auto" }} />
+  <img className="hidden dark:block" src="/articles/seqora/architecture-dark.svg" alt="Seqora's architecture: a Svelte 5 webview sends commands to a Rust core on Tauri 2, which talks to PostgreSQL, MySQL, MariaDB and SQLite through native drivers and sends events back" style={{ borderRadius: "8px", margin: "24px auto" }} />
+  <Figcaption>Fig.2 - One interface, a native core, four database engines</Figcaption>
+</figure>
 
 The stack is Tauri 2, Svelte 5 and Rust. The UI runs in a webview. Everything that touches a database, a file, the keychain or an SSH tunnel runs in Rust. A database client holds people's credentials, opens tunnels into their servers and runs their queries. I wanted the part that does that to be the part I trust most, and I trust Rust more than I trust myself in TypeScript at 1am.
 
