@@ -82,7 +82,7 @@ The formal decision record in the repo lists React, Vue, Solid and a Rust-only U
 <Block>
 ## How it is built
 
-<figure style={{ margin: "72px 0px" }}>
+<figure className="relative left-1/2 w-[min(1120px,calc(100vw-2rem))] -translate-x-1/2 lg:w-[max(100%,min(1120px,calc(100vw-640px)))]" style={{ margin: "72px 0px" }}>
   <img className="dark:hidden" src="/articles/seqora/architecture-light.svg" alt="Seqora's architecture: a Svelte 5 webview sends commands to a Rust core on Tauri 2, which talks to PostgreSQL, MySQL, MariaDB and SQLite through native drivers and sends events back" style={{ borderRadius: "8px", margin: "24px auto" }} />
   <img className="hidden dark:block" src="/articles/seqora/architecture-dark.svg" alt="Seqora's architecture: a Svelte 5 webview sends commands to a Rust core on Tauri 2, which talks to PostgreSQL, MySQL, MariaDB and SQLite through native drivers and sends events back" style={{ borderRadius: "8px", margin: "24px auto" }} />
   <Figcaption>Fig.2 - One interface, a native core, four database engines</Figcaption>
