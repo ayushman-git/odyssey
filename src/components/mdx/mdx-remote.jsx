@@ -6,6 +6,7 @@ import { Typography } from "./Typography";
 import Figcaption from "./BaseElements/Figcaption";
 import Block from "./BaseElements/Block";
 import MCPConfigTable from "./MCPConfigTable";
+import SeqoraCTA from "../ArticleBased/Seqora/SeqoraCTA";
 import PreviewableImage from "../PreviewableImage";
 import MDXImageWrapper from "../MDXImageWrapper";
 import {
@@ -68,6 +69,7 @@ export default function CustomMDX(props) {
         ...streamingComponents,
         ...agcComponents,
         MCPConfigTable,
+        SeqoraCTA,
       }}
     />
   );
