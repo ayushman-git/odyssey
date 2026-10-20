@@ -1,8 +1,5 @@
-import dynamic from 'next/dynamic';
 import React from 'react';
-
-// Dynamically import CodeBlock to keep it out of the initial server bundle
-const CodeBlock = dynamic(() => import('./CodeBlock'));
+import CodeBlock from './CodeBlock';
 
 // Helper function to style list items
 const styleListItems = (children) => {

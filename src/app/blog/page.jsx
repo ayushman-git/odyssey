@@ -1,6 +1,5 @@
 import { getArticles } from "@/lib/posts";
 import BlogLayout from "@/components/BlogLayout";
-import Script from "next/script";
 import { generatePageMetadata } from "@/utils";
 
 export const revalidate = 3600; // Revalidate this page every hour
@@ -50,7 +49,7 @@ export default async function BlogPage() {
   
   return (
     <>
-      <Script
+      <script
         id="blog-schema"
         type="application/ld+json"
         dangerouslySetInnerHTML={{

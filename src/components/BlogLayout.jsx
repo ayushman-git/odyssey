@@ -1,11 +1,6 @@
 import ArticleSearchAndFilter from "./ArticleSearchAndFilter";
 import FeaturedArticle from "./FeaturedArticle";
-import dynamic from "next/dynamic";
-
-// Dynamically import heavy components to improve initial load time
-const HeroBanner = dynamic(() => import("./HeroBanner"), {
-  loading: () => <div className="h-32 animate-pulse bg-gray-200 rounded mb-8"></div>
-});
+import HeroBanner from "./HeroBanner";
 
 export default function BlogLayout({ initialArticles = [], featuredArticle = null, articleTypes = [] }) {
   return (

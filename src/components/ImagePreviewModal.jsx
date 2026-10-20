@@ -77,7 +77,7 @@ export default function ImagePreviewModal({ src, alt, isOpen, onClose }) {
             }`}
             onLoad={() => setIsLoaded(true)}
             priority
-            quality={100}
+            quality={85}
           />
         </div>
 

@@ -1,10 +1,10 @@
 import Image from "next/image";
 import Link from "next/link";
-import Script from "next/script";
+import { notFound } from "next/navigation";
 import { getArticle, getArticles } from "@/lib/posts";
 import { BLUR_DATA_URLS } from "@/data/constants";
 import CustomMDX from "@/components/mdx/mdx-remote";
-import { formatDateString, generatePageMetadata } from "@/utils/index.js";
+import { convertToSlug, formatDateString, generatePageMetadata } from "@/utils/index.js";
 import { extractHeadingsFromMDX } from "@/utils/extractHeadings";
 import { formatReadingTime } from "@/utils/readingTime";
 import { Meow_Script } from "next/font/google";
@@ -21,16 +21,20 @@ const meowScript = Meow_Script({
   display: "swap",
 });
 
+// The type segment must be slugged the same way the links are, or the
+// prerendered pages are never hit and every visit renders on demand.
 export async function generateStaticParams() {
   const articles = getArticles();
   return articles
     .filter((a) => !a.disabled)
-    .map((a) => ({ 'article-type': a.type, slug: a.slug }));
+    .map((a) => ({ 'article-type': convertToSlug(a.type), slug: a.slug }));
 }
 
 export async function generateMetadata({ params }) {
   const { slug, 'article-type': articleType } = await params;
-  const { title, cover_img, introduction, date } = await getArticle(slug);
+  const article = await getArticle(slug);
+  if (!article) return {};
+  const { title, cover_img, introduction, date } = article;
 
   return generatePageMetadata({
     title,
@@ -44,8 +48,10 @@ export async function generateMetadata({ params }) {
 
 export default async function Page({ params }) {
   const { slug, 'article-type': articleType } = await params;
+  const article = await getArticle(slug);
+  if (!article) notFound();
   const { title, cover_img, type, fileContent, date, showAside, introduction, readingTime } =
-    await getArticle(slug);
+    article;
   const formattedDate = formatDateString(date);
   const shareUrl = `https://ayushman.dev/blog/${articleType}/${slug}`;
 
@@ -89,7 +95,7 @@ export default async function Page({ params }) {
   return (
     <>
       <ReadProgressBar />
-      <Script
+      <script
         id="article-schema"
         type="application/ld+json"
         dangerouslySetInnerHTML={{

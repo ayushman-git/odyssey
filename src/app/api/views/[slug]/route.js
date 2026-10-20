@@ -33,7 +33,14 @@ export async function POST(request, { params }) {
     const supabase = getSupabaseAdminClient();
     await supabase.rpc("increment_view", { p_slug: slug });
 
-    return NextResponse.json({ ok: true });
+    // Return the new count so the client doesn't need a second request.
+    const { data } = await supabase
+      .from("article_views")
+      .select("count")
+      .eq("slug", slug)
+      .single();
+
+    return NextResponse.json({ ok: true, views: data?.count ?? null });
   } catch (error) {
     console.error("[views] POST error:", error);
     return NextResponse.json({ error: "Failed to increment view" }, { status: 500 });

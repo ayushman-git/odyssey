@@ -3,14 +3,7 @@ import Link from "next/link";
 import { BLUR_DATA_URLS } from "@/data/constants";
 import { convertToSlug } from "@/utils/index.js";
 import { formatReadingTime } from "@/utils/readingTime";
-import { Cormorant_Garamond } from "next/font/google";
-
-const cormorant = Cormorant_Garamond({
-  weight: ["300", "400", "500"],
-  style: ["normal", "italic"],
-  subsets: ["latin"],
-  display: "swap",
-});
+import { cormorant } from "@/lib/fonts/cormorant";
 
 const formatDate = (dateString) => {
   const [day, month, year] = dateString.split("-");

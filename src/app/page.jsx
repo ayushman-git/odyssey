@@ -52,16 +52,6 @@ export default function Home() {
           __html: JSON.stringify(homeJsonLd),
         }}
       />
-      <Script
-        id="prerender-blog"
-        strategy="afterInteractive"
-        type="speculationrules"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
-            prerender: [{ source: "list", urls: ["/blog"] }],
-          }),
-        }}
-      />
 
       <div className="bg-black min-h-screen md:p-4 p-0">
         <HomeHero />

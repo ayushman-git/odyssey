@@ -1,6 +1,5 @@
-import CosmicFooter from "@/components/CosmisFooter";
+import DeferredFooter from "@/components/CosmisFooter/DeferredFooter";
 import Navbar from "@/components/LandingPage/Navbar";
-import Script from "next/script";
 import React from "react";
 
 function Layout({ children }) {
@@ -25,7 +24,7 @@ function Layout({ children }) {
 
   return (
     <div className="grid place-items-center">
-      <Script
+      <script
         id="blog-breadcrumb-schema"
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -36,7 +35,7 @@ function Layout({ children }) {
       <main className="w-full pb-32">
         <section className="w-full grid place-items-center">{children}</section>
       </main>
-      <CosmicFooter variant="editorial" />
+      <DeferredFooter variant="editorial" />
     </div>
   );
 }

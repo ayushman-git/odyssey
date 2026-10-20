@@ -1,95 +1,45 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
-import ImagePreviewModal from './ImagePreviewModal';
+import { useState } from 'react';
+import dynamic from 'next/dynamic';
+
+// Only fetched the first time someone opens an image.
+const ImagePreviewModal = dynamic(() => import('./ImagePreviewModal'), { ssr: false });
+
+// Hover styling lives in CSS and clicks are delegated from the container, so
+// nothing needs re-binding when the interactive demos change the DOM.
+const imageHoverClass =
+  '[&_img]:cursor-pointer [&_img]:transition-transform [&_img]:duration-200 [&_img:hover]:scale-[1.02]';
 
 export default function MDXImageWrapper({ children }) {
-  const containerRef = useRef(null);
   const [modalState, setModalState] = useState({ isOpen: false, src: '', alt: '' });
 
-  useEffect(() => {
-    const container = containerRef.current;
-    if (!container) return;
-
-    const handleImageClick = (event) => {
-      if (event.target.tagName === 'IMG') {
-        setModalState({
-          isOpen: true,
-          src: event.target.src,
-          alt: event.target.alt || 'Image preview'
-        });
-      }
-    };
-
-    const addClickHandlers = () => {
-      const images = container.querySelectorAll('img');
-      images.forEach((img) => {
-        // Add visual feedback
-        img.style.cursor = 'pointer';
-        img.style.transition = 'transform 0.2s ease';
-
-        // Add hover effects
-        const handleMouseEnter = () => {
-          img.style.transform = 'scale(1.02)';
-        };
-
-        const handleMouseLeave = () => {
-          img.style.transform = 'scale(1)';
-        };
-
-        img.addEventListener('mouseenter', handleMouseEnter);
-        img.addEventListener('mouseleave', handleMouseLeave);
-
-        // Store event listeners for cleanup
-        img._hoverHandlers = { handleMouseEnter, handleMouseLeave };
-      });
-    };
-
-    // Add click handler to container
-    container.addEventListener('click', handleImageClick);
-
-    // Add hover effects to existing images
-    addClickHandlers();
-
-    // Observe for new images being added (for dynamic content)
-    const observer = new MutationObserver(() => {
-      addClickHandlers();
+  const handleImageClick = (event) => {
+    const img = event.target;
+    // PreviewableImage (role="button") opens its own preview.
+    if (img.tagName !== 'IMG' || img.getAttribute('role') === 'button') return;
+    setModalState({
+      isOpen: true,
+      // The raw attribute keeps local images relative, which next/image needs.
+      src: img.getAttribute('src'),
+      alt: img.alt || 'Image preview',
     });
-
-    observer.observe(container, {
-      childList: true,
-      subtree: true
-    });
-
-    return () => {
-      container.removeEventListener('click', handleImageClick);
-
-      // Clean up hover handlers
-      const images = container.querySelectorAll('img');
-      images.forEach((img) => {
-        if (img._hoverHandlers) {
-          img.removeEventListener('mouseenter', img._hoverHandlers.handleMouseEnter);
-          img.removeEventListener('mouseleave', img._hoverHandlers.handleMouseLeave);
-          delete img._hoverHandlers;
-        }
-      });
-
-      observer.disconnect();
-    };
-  }, []);
+  };
 
   return (
     <>
-      <div ref={containerRef}>
+      <div className={imageHoverClass} onClick={handleImageClick}>
         {children}
       </div>
 
-      <ImagePreviewModal
-        src={modalState.src}
-        alt={modalState.alt}
-        isOpen={modalState.isOpen}
-        onClose={() => setModalState({ isOpen: false, src: '', alt: '' })}
-      />
+      {modalState.isOpen && (
+        <ImagePreviewModal
+          src={modalState.src}
+          alt={modalState.alt}
+          isOpen
+          onClose={() => setModalState({ isOpen: false, src: '', alt: '' })}
+        />
+      )}
     </>
   );
 }

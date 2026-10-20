@@ -1,12 +1,11 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { useRouter } from "next/navigation";
+import Link from "next/link";
 import NavButton from "./NavButton";
 import { scrollToSectionWithId } from "@/utils/index.js";
 
 const Navigation = ({ logo }) => {
-  const router = useRouter();
   const [isOpen, setIsOpen] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
 
@@ -42,12 +41,13 @@ const Navigation = ({ logo }) => {
             </NavButton>
           </li>
           <li>
-            <NavButton
-              onClick={() => router.push("/blog")}
-              className="!bg-transparent !text-white !border !border-white/30 !hover:bg-white/10 !hover:border-white/50 font-semibold px-6 py-2 rounded-full"
+            {/* A Link (not router.push) so the blog is prefetched while the home page is open */}
+            <Link
+              href="/blog"
+              className={`${blogLinkClass} font-semibold px-6 py-2 rounded-full`}
             >
               Blog
-            </NavButton>
+            </Link>
           </li>
         </ul>
       )}
@@ -91,12 +91,13 @@ const Navigation = ({ logo }) => {
               </NavButton>
             </li>
             <li>
-              <NavButton
-                onClick={() => handleNavClick(() => router.push("/blog"))}
-                className="text-xl !bg-transparent !text-white !border !border-white/30 !hover:bg-white/10 !hover:border-white/50 font-semibold px-6 py-2 rounded-full"
+              <Link
+                href="/blog"
+                onClick={() => setIsOpen(false)}
+                className={`${blogLinkClass} text-xl font-semibold px-6 py-2 rounded-full`}
               >
                 Blog
-              </NavButton>
+              </Link>
             </li>
           </ul>
         </div>
@@ -104,6 +105,10 @@ const Navigation = ({ logo }) => {
     </nav>
   );
 };
+
+// Matches NavButton's base styles with the outlined Blog treatment.
+const blogLinkClass =
+  "inline-block text-gray-400 px-4 py-2 rounded-full hover:bg-gray-800 hover:text-white transition-colors !bg-transparent !text-white !border !border-white/30 !hover:bg-white/10 !hover:border-white/50";
 
 const HamburgerIcon = ({ isOpen }) => {
   return (

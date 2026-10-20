@@ -1,19 +1,9 @@
-"use client";
-
-import { motion } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
 import { BLUR_DATA_URLS } from "@/data/constants";
 import { convertToSlug } from "@/utils/index.js";
 import { formatReadingTime } from "@/utils/readingTime";
-import { Cormorant_Garamond } from "next/font/google";
-
-const cormorant = Cormorant_Garamond({
-  weight: ["300", "400", "500", "600"],
-  style: ["normal", "italic"],
-  subsets: ["latin"],
-  display: "swap",
-});
+import { cormorant } from "@/lib/fonts/cormorant";
 
 const formatDate = (dateString) => {
   const [day, month, year] = dateString.split("-");
@@ -28,24 +18,12 @@ const formatDate = (dateString) => {
 
 export default function FeaturedArticle({ article }) {
   return (
-    <motion.section
-      className="py-6 md:py-10"
-      initial={{ opacity: 0 }}
-      whileInView={{ opacity: 1 }}
-      transition={{ duration: 0.8 }}
-      viewport={{ once: true }}
-    >
+    <section className="py-6 md:py-10">
       <Link
         href={`/blog/${convertToSlug(article.type)}/${article.slug}`}
         className="block group"
       >
-        <motion.article
-          className="grid md:grid-cols-2 border border-gray-200 dark:border-gray-700 group-hover:border-gray-400 dark:group-hover:border-gray-500 transition-colors duration-300"
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7, delay: 0.1 }}
-          viewport={{ once: true }}
-        >
+        <article className="grid md:grid-cols-2 border border-gray-200 dark:border-gray-700 group-hover:border-gray-400 dark:group-hover:border-gray-500 transition-colors duration-300 motion-safe:animate-[fadeInUp_700ms_ease-out_100ms_both]">
           {/* Left: Content */}
           <div className="relative p-8 md:p-10 lg:p-14 flex flex-col justify-between order-2 md:order-1 min-h-[280px]">
             <div>
@@ -112,8 +90,8 @@ export default function FeaturedArticle({ article }) {
               <div className="absolute inset-0 bg-black/0 group-hover:bg-black/5 dark:group-hover:bg-black/10 transition-colors duration-300" />
             </div>
           </div>
-        </motion.article>
+        </article>
       </Link>
-    </motion.section>
+    </section>
   );
 }

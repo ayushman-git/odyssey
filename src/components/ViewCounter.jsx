@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
 
 const EyeIcon = () => (
   <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
@@ -37,9 +36,13 @@ export default function ViewCounter({ slug }) {
   useEffect(() => {
     (async () => {
       try {
-        await fetch(`/api/views/${slug}`, { method: "POST" });
-        const res = await fetch(`/api/views/${slug}`);
-        const { views } = await res.json();
+        const posted = await fetch(`/api/views/${slug}`, { method: "POST" }).then((r) => r.json());
+        if (typeof posted.views === "number") {
+          setViews(posted.views);
+          return;
+        }
+        // Tracking is skipped outside production, so read the count directly.
+        const { views } = await fetch(`/api/views/${slug}`).then((r) => r.json());
         setViews(views ?? 0);
       } catch {
         // non-critical
@@ -47,21 +50,15 @@ export default function ViewCounter({ slug }) {
     })();
   }, [slug]);
 
+  if (views == null) return null;
+
   return (
-    <AnimatePresence>
-      {views != null && (
-        <motion.span
-          className="inline-flex items-center gap-1.5 tabular-nums"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.4 }}
-          title={`${views.toLocaleString()} views`}
-        >
-          <EyeIcon />
-          {displayed.toLocaleString()}
-        </motion.span>
-      )}
-    </AnimatePresence>
+    <span
+      className="inline-flex items-center gap-1.5 tabular-nums motion-safe:animate-[fadeIn_400ms_ease-out_both]"
+      title={`${views.toLocaleString()} views`}
+    >
+      <EyeIcon />
+      {displayed.toLocaleString()}
+    </span>
   );
 }

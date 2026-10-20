@@ -1,15 +1,6 @@
-"use client";
-
 import React from "react";
-import { motion } from "framer-motion";
-import { Cormorant_Garamond, Meow_Script } from "next/font/google";
-
-const cormorant = Cormorant_Garamond({
-  weight: ["300", "400", "500"],
-  style: ["normal", "italic"],
-  subsets: ["latin"],
-  display: "swap",
-});
+import { Meow_Script } from "next/font/google";
+import { cormorant } from "@/lib/fonts/cormorant";
 
 const meowScript = Meow_Script({
   weight: "400",
@@ -17,22 +8,12 @@ const meowScript = Meow_Script({
   display: "swap",
 });
 
+// Plain CSS animations: the masthead is visible on first paint, before any JS runs.
 function HeroBanner() {
   return (
-    <motion.header
-      className="relative pt-14 pb-10 md:pt-20 md:pb-14 w-full"
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={{ duration: 0.7 }}
-    >
+    <header className="relative pt-14 pb-10 md:pt-20 md:pb-14 w-full motion-safe:animate-[fadeIn_700ms_ease-out_both]">
       {/* Top masthead rule */}
-      <motion.div
-        className="flex items-center gap-0 mb-8"
-        initial={{ scaleX: 0 }}
-        animate={{ scaleX: 1 }}
-        transition={{ duration: 0.6, ease: [0.25, 0, 0, 1] }}
-        style={{ originX: 0 }}
-      >
+      <div className="flex items-center gap-0 mb-8 origin-left motion-safe:animate-[ruleGrow_600ms_cubic-bezier(0.25,0,0,1)_both]">
         <div className="h-[2px] flex-1 bg-black dark:bg-white" />
         <div className="px-5">
           <span className="text-xs tracking-[0.22em] font-mono text-gray-500 dark:text-gray-400 uppercase">
@@ -40,27 +21,19 @@ function HeroBanner() {
           </span>
         </div>
         <div className="h-[2px] flex-1 bg-black dark:bg-white" />
-      </motion.div>
+      </div>
 
       {/* Masthead title */}
       <div className="text-center">
-        <motion.h1
-          className={`${cormorant.className} font-light leading-none text-black dark:text-white select-none`}
+        <h1
+          className={`${cormorant.className} font-light leading-none text-black dark:text-white select-none motion-safe:animate-[fadeInUp_900ms_cubic-bezier(0.25,0,0,1)_100ms_both]`}
           style={{ fontSize: "clamp(4.5rem, 17vw, 15rem)", letterSpacing: "-0.02em" }}
-          initial={{ opacity: 0, y: 24 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.9, delay: 0.1, ease: [0.25, 0, 0, 1] }}
         >
           ODYSSEY
-        </motion.h1>
+        </h1>
 
         {/* Italic subtitle */}
-        <motion.div
-          className="flex items-center justify-center gap-6 mt-4"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 0.6, delay: 0.4 }}
-        >
+        <div className="flex items-center justify-center gap-6 mt-4 motion-safe:animate-[fadeIn_600ms_ease-out_400ms_both]">
           <div className="flex-1 max-w-20 h-px bg-gray-300 dark:bg-gray-600" />
           <p
             className={`${cormorant.className} italic text-base md:text-lg text-gray-500 dark:text-gray-400 font-light tracking-wide`}
@@ -68,16 +41,11 @@ function HeroBanner() {
             A Journal of Explorations
           </p>
           <div className="flex-1 max-w-20 h-px bg-gray-300 dark:bg-gray-600" />
-        </motion.div>
+        </div>
       </div>
 
       {/* Bottom rule with topic tags */}
-      <motion.div
-        className="flex items-center gap-0 mt-7"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 0.6, delay: 0.5 }}
-      >
+      <div className="flex items-center gap-0 mt-7 motion-safe:animate-[fadeIn_600ms_ease-out_500ms_both]">
         <div className="h-px flex-1 bg-gray-200 dark:bg-gray-700" />
         <div className="flex items-center gap-3 px-5">
           {["Cosmos", "Technology", "Literature"].map((tag, i) => (
@@ -92,15 +60,10 @@ function HeroBanner() {
           ))}
         </div>
         <div className="h-px flex-1 bg-gray-200 dark:bg-gray-700" />
-      </motion.div>
+      </div>
 
       {/* Byline */}
-      <motion.div
-        className="text-center mt-5"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 0.6, delay: 0.6 }}
-      >
+      <div className="text-center mt-5 motion-safe:animate-[fadeIn_600ms_ease-out_600ms_both]">
         <span className="text-xs tracking-[0.16em] font-mono text-gray-400 dark:text-gray-500 uppercase">
           Written by
         </span>{" "}
@@ -109,8 +72,8 @@ function HeroBanner() {
         >
           Ayushman
         </span>
-      </motion.div>
-    </motion.header>
+      </div>
+    </header>
   );
 }
 

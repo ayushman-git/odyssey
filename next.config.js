@@ -19,6 +19,7 @@ const nextConfig = {
       { protocol: "https", hostname: "help.scantrust.com" },
       { protocol: "https", hostname: "www.metablocks.com" },
     ],
+    formats: ["image/avif", "image/webp"],
     qualities: [75, 85],
     unoptimized: process.env.NODE_ENV === 'development',
   },

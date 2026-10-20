@@ -9,6 +9,7 @@ import MCPConfigTable from "./MCPConfigTable";
 import SeqoraCTA from "../ArticleBased/Seqora/SeqoraCTA";
 import PreviewableImage from "../PreviewableImage";
 import MDXImageWrapper from "../MDXImageWrapper";
+import rehypeLazyImages from "@/lib/rehypeLazyImages";
 import {
   AdaptiveBitrateDemo,
   PerTitleEncodingDemo,
@@ -59,6 +60,7 @@ export default function CustomMDX(props) {
     <MDXRemote
       options={{
         parseFrontmatter: true,
+        mdxOptions: { rehypePlugins: [rehypeLazyImages] },
       }}
       {...mdxProps}
       components={{

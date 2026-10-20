@@ -2,6 +2,7 @@
 
 import fs from "fs";
 import path from "path";
+import { cache } from "react";
 import matter from "gray-matter";
 import { calculateReadingTime } from "@/utils/readingTime";
 
@@ -118,8 +119,13 @@ export function getArticleTypes() {
   return articleTypesCache;
 }
 
-export async function getArticle(slug) {
+// Cached per render so generateMetadata and the page share one read.
+// Returns null for slugs that have no article file.
+export const getArticle = cache(async (slug) => {
+  if (!/^[\w-]+$/.test(slug)) return null;
+
   const file = path.join(articlesDir, `${slug}.mdx`);
+  if (!fs.existsSync(file)) return null;
   const fileContent = fs.readFileSync(file, "utf-8");
   const parsedMatter = matter(fileContent);
 
@@ -132,4 +138,4 @@ export async function getArticle(slug) {
     fileContent,
     readingTime,
   };
-}
+});
