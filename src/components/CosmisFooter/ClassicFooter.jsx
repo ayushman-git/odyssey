@@ -1,24 +1,15 @@
 "use client";
 
-import React, { useState, useEffect, useRef } from "react";
+import React, { useEffect, useRef } from "react";
 import SocialLinks from "../SocialLinks";
 import WhatImListeningTo from "../WhatImListeningTo";
-import { motion, useAnimation, useInView, useReducedMotion } from "framer-motion";
+import { motion, useAnimation, useInView } from "framer-motion";
 import Link from "next/link";
 
-const footerWavePaths = {
-  flat: "M 0 100 V 100 Q 50 100 100 100 V 100 z",
-  crest: "M 0 100 V 52 Q 50 4 100 52 V 100 z",
-  filled: "M 0 100 V 0 Q 50 0 100 0 V 100 z",
-};
-
 function ClassicFooter({ variant }) {
-  const [isHovered, setIsHovered] = useState(false);
-  const [waveActive, setWaveActive] = useState(false);
   const footerRef = useRef(null);
   const footerInView = useInView(footerRef, { once: true, amount: 0.2 });
   const controls = useAnimation();
-  const shouldReduceMotion = useReducedMotion();
 
   // Theme configuration based on variant
   const themeConfig = {
@@ -45,15 +36,6 @@ function ClassicFooter({ variant }) {
   };
 
   const theme = themeConfig[variant] || themeConfig.default;
-
-  // The wave rises while the pointer is near the bottom edge
-  const handleMouseMove = (e) => {
-    if (!footerRef.current || !isHovered) return;
-    const { top, height } = footerRef.current.getBoundingClientRect();
-
-    const bottomHoverDepth = Math.min(150, height * 0.42);
-    setWaveActive(e.clientY - top > height - bottomHoverDepth);
-  };
 
   // Animate content when in view
   useEffect(() => {
@@ -128,75 +110,7 @@ function ClassicFooter({ variant }) {
         className={`${theme.containerClass} relative overflow-hidden p-5 sm:p-8 lg:p-12 mb-0 md:mb-6 ${
           variant === "editorial" ? "transition-all duration-300" : ""
         }`}
-        onMouseEnter={() => setIsHovered(true)}
-        onMouseLeave={() => {
-          setIsHovered(false);
-          setWaveActive(false);
-        }}
-        onMouseMove={handleMouseMove}
       >
-        <motion.svg
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-0 h-full w-full"
-          viewBox="0 0 100 100"
-          preserveAspectRatio="xMidYMin slice"
-        >
-          <defs>
-            <linearGradient
-              id={`footer-wave-gradient-${variant}`}
-              x1="0"
-              y1="0"
-              x2="99"
-              y2="99"
-              gradientUnits="userSpaceOnUse"
-            >
-              {variant === "editorial" ? (
-                <>
-                  <stop offset="0.18" stopColor="rgb(15, 23, 42)" />
-                  <stop offset="0.72" stopColor="rgb(37, 99, 235)" />
-                </>
-              ) : (
-                <>
-                  <stop offset="0.2" stopColor="rgb(255, 135, 9)" />
-                  <stop offset="0.7" stopColor="rgb(247, 189, 248)" />
-                </>
-              )}
-            </linearGradient>
-          </defs>
-          <motion.path
-            fill={`url(#footer-wave-gradient-${variant})`}
-            stroke={`url(#footer-wave-gradient-${variant})`}
-            strokeWidth="2"
-            vectorEffect="non-scaling-stroke"
-            initial={false}
-            animate={
-              waveActive
-                ? {
-                    d: shouldReduceMotion
-                      ? footerWavePaths.filled
-                      : [footerWavePaths.flat, footerWavePaths.crest, footerWavePaths.filled],
-                    opacity: variant === "editorial" ? 0.92 : 0.86,
-                  }
-                : {
-                    d: footerWavePaths.flat,
-                    opacity: 0,
-                  }
-            }
-            transition={
-              waveActive
-                ? {
-                    d: { duration: shouldReduceMotion ? 0 : 0.72, times: [0, 0.48, 1], ease: ["easeIn", "easeOut"] },
-                    opacity: { duration: shouldReduceMotion ? 0 : 0.18 },
-                  }
-                : {
-                    d: { duration: shouldReduceMotion ? 0 : 0.5, ease: "easeInOut" },
-                    opacity: { duration: shouldReduceMotion ? 0 : 0.25 },
-                  }
-            }
-            d={footerWavePaths.flat}
-          />
-        </motion.svg>
-
         <div className={`relative z-10 ${theme.textColor}`}>
           {/* Main Content Section - Streamlined */}
           <motion.div
