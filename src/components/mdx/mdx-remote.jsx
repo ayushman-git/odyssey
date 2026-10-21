@@ -7,6 +7,8 @@ import Figcaption from "./BaseElements/Figcaption";
 import Block from "./BaseElements/Block";
 import MCPConfigTable from "./MCPConfigTable";
 import SeqoraCTA from "../ArticleBased/Seqora/SeqoraCTA";
+import LagBars from "../ArticleBased/Seqora/LagBars";
+import ModelTimeline from "../ArticleBased/Seqora/ModelTimeline";
 import PreviewableImage from "../PreviewableImage";
 import MDXImageWrapper from "../MDXImageWrapper";
 import rehypeLazyImages from "@/lib/rehypeLazyImages";
@@ -72,6 +74,8 @@ export default function CustomMDX(props) {
         ...agcComponents,
         MCPConfigTable,
         SeqoraCTA,
+        LagBars,
+        ModelTimeline,
       }}
     />
   );
