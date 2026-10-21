@@ -6,7 +6,7 @@
  * The icons are the OpenAI and Anthropic marks, drawn in the lane's colour.
  */
 const START = Date.UTC(2026, 6, 28); // 28 July 2026, first commit
-const END = Date.UTC(2026, 9, 20); // 20 October 2026, the post's date
+const END = Date.UTC(2026, 9, 21); // 21 October 2026, the post's date
 const SWITCH = Date.UTC(2026, 8, 22); // moved to Claude Code
 
 const LANES = [
@@ -20,7 +20,7 @@ const TICKS = [
   { at: START, label: "28 Jul" },
   { at: Date.UTC(2026, 8, 1), label: "1 Sep" },
   { at: Date.UTC(2026, 9, 1), label: "1 Oct" },
-  { at: END, label: "20 Oct" },
+  { at: END, label: "21 Oct" },
 ];
 
 const pct = (t) => ((t - START) / (END - START)) * 100;
@@ -113,7 +113,7 @@ export default function ModelTimeline() {
         </div>
 
         <p className="m-0 text-xs text-gray-500 sm:hidden dark:text-gray-400">
-          28 July on the left, 20 October on the right. The dashed line is 22 September.
+          28 July on the left, 21 October on the right. The dashed line is 22 September.
         </p>
       </div>
     </div>
