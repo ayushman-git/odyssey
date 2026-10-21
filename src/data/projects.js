@@ -6,13 +6,16 @@ import stashImg from "@/assets/images/stash.png";
 
 // The project in active development, featured above the catalogue.
 export const currentProject = {
-  title: "Elara",
-  tagline: "An observatory for your data",
+  title: "Seqora",
+  tagline: "Structure, made visible",
   accent: "#5eead4",
-  liveUrl: "https://elara-bq6.pages.dev/?utm_source=portfolio&utm_medium=project_link&utm_campaign=elara",
-  releasesUrl: "https://elara-bq6.pages.dev/releases/?utm_source=portfolio&utm_medium=project_link&utm_campaign=elara",
+  image: "/articles/seqora/cover.jpg",
+  imageAlt:
+    "A dim desk with Seqora's ER diagram on a large monitor, its landing page on a laptop, and a sticky-note board beside them",
+  liveUrl: "https://seqora.dev/?utm_source=portfolio&utm_medium=project_link&utm_campaign=seqora",
+  releasesUrl: "https://seqora.dev/releases/?utm_source=portfolio&utm_medium=project_link&utm_campaign=seqora",
   description: [
-    "Elara is a local-first desktop workbench for PostgreSQL, MySQL, MariaDB and SQLite. There is no account and no cloud in the middle: queries travel straight from your machine to your database.",
+    "Seqora is a local-first desktop workbench for PostgreSQL, MySQL, MariaDB and SQLite. There is no account and no cloud in the middle: queries travel straight from your machine to your database.",
     "It is built around care with live data. Production sessions open read-only, and table edits are staged and shown as SQL for review before anything is written.",
   ],
   facts: [

@@ -35,88 +35,6 @@ const Label = ({ children, className = "" }) => (
   <span className={`font-mono text-[11px] uppercase tracking-[0.18em] ${className}`}>{children}</span>
 );
 
-const K = ({ children }) => <span className="text-[color:var(--accent)]">{children}</span>;
-const S = ({ children }) => <span className="text-amber-200/90">{children}</span>;
-
-const WORKBENCH_SQL = [
-  <><K>SELECT</K> id, carrier, status, shipped_at</>,
-  <><K>FROM</K> commerce.shipments</>,
-  <><K>WHERE</K> created_at &gt;= <S>&apos;2026-09-01&apos;</S></>,
-  <><K>ORDER BY</K> id;</>,
-];
-
-const WORKBENCH_ROWS = [
-  ["4019", "FedEx", "delivered", "2026-09-28 09:14"],
-  ["4022", "DHL", null, "2026-09-29 16:40"],
-  ["4027", "UPS", "in_transit", "2026-09-30 11:02"],
-  ["4031", "USPS", "label_created", "NULL"],
-  ["4036", "FedEx", "in_transit", "2026-10-01 08:27"],
-];
-
-// A drawn stand-in for the Elara window, showing its staged-edit review.
-// Everything it says is repeated in the copy beside it, so it is hidden from assistive tech.
-const Workbench = () => (
-  <div
-    aria-hidden="true"
-    className="h-full select-none rounded-tl-lg border-l border-t border-white/15 bg-[#0a0f12] font-mono text-[11px] leading-6 text-gray-300 shadow-[0_-20px_60px_rgba(0,0,0,0.6)] sm:text-xs sm:leading-6"
-  >
-    <div className="flex items-center gap-5 border-b border-white/10 px-4 py-2 text-gray-500">
-      <span className="flex gap-1.5">
-        <i className="h-2 w-2 rounded-full bg-white/20" />
-        <i className="h-2 w-2 rounded-full bg-white/20" />
-        <i className="h-2 w-2 rounded-full bg-white/20" />
-      </span>
-      <span className="border-b border-[color:var(--accent)] text-gray-200">shipments.sql</span>
-      <span className="whitespace-nowrap">commerce (ER)</span>
-      <span className="ml-auto rounded-sm border border-white/15 px-1.5 text-[10px] leading-4 tracking-widest">DEV</span>
-    </div>
-
-    <div className="whitespace-nowrap px-4 py-3">
-      {WORKBENCH_SQL.map((line, i) => (
-        <div key={i}>
-          <span className="mr-4 inline-block w-3 text-right text-gray-600">{i + 1}</span>
-          {line}
-        </div>
-      ))}
-    </div>
-
-    <div className="border-t border-white/10 px-4 py-1 text-gray-500">Completed · 5 rows · 12 ms</div>
-    <table className="w-full whitespace-nowrap border-t border-white/10 text-left">
-      <thead>
-        <tr className="text-gray-500">
-          {["id", "carrier", "status", "shipped_at"].map((column) => (
-            <th key={column} className="border-b border-r border-white/10 px-4 font-normal last:border-r-0">
-              {column}
-            </th>
-          ))}
-        </tr>
-      </thead>
-      <tbody>
-        {WORKBENCH_ROWS.map(([id, carrier, status, shippedAt]) => (
-          <tr key={id}>
-            <td className="border-b border-r border-white/10 px-4 text-gray-500">{id}</td>
-            <td className="border-b border-r border-white/10 px-4">{carrier}</td>
-            {status ? (
-              <td className="border-b border-r border-white/10 px-4">{status}</td>
-            ) : (
-              <td className="border-b border-r border-white/10 px-4 text-[color:var(--accent)] outline outline-1 -outline-offset-1 outline-[color:var(--accent)]">
-                <span className="text-gray-500 line-through">processing</span> → shipped
-              </td>
-            )}
-            <td className="border-b border-white/10 px-4 text-gray-400">{shippedAt}</td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
-    <div className="flex items-center gap-3 whitespace-nowrap px-4 py-2.5">
-      <span className="h-1.5 w-1.5 rounded-full bg-[color:var(--accent)]" />
-      <span>1 staged edit</span>
-      <span className="text-gray-500">Nothing written yet</span>
-      <span className="ml-auto mr-4 rounded-sm bg-[color:var(--accent)] px-2 leading-5 text-black">Review SQL</span>
-    </div>
-  </div>
-);
-
 const CurrentProject = ({ project }) => (
   <motion.article
     {...reveal}
@@ -171,14 +89,21 @@ const CurrentProject = ({ project }) => (
       </div>
     </div>
 
-    <div className="relative overflow-hidden pl-7 pt-2 sm:pl-10 lg:col-span-7 lg:pl-10 lg:pt-16">
-      <Workbench />
+    <div className="relative min-h-[240px] overflow-hidden pl-7 pt-2 sm:pl-10 lg:col-span-7 lg:pl-10 lg:pt-16">
+      <div className="relative h-full min-h-[240px] overflow-hidden rounded-tl-lg border-l border-t border-white/15 shadow-[0_-20px_60px_rgba(0,0,0,0.6)]">
+        <Image
+          src={project.image}
+          alt={project.imageAlt}
+          fill
+          className="object-cover object-[62%_center]"
+          sizes="(max-width: 1024px) 100vw, 640px"
+        />
+      </div>
     </div>
   </motion.article>
 );
 
 const ProjectEntry = ({ project, index }) => {
-  const number = String(index + 1).padStart(2, "0");
   const flipped = index % 2 === 1;
   const titleId = `project-${project.id}-title`;
 
@@ -190,8 +115,7 @@ const ProjectEntry = ({ project, index }) => {
       className="border-t border-white/15 pt-5"
     >
       <p className="flex items-baseline gap-4 text-gray-400">
-        <Label className="text-[color:var(--accent)]">{number}</Label>
-        <Label>{project.kind}</Label>
+        <Label className="text-[color:var(--accent)]">{project.kind}</Label>
         <Label className="ml-auto">{project.year}</Label>
       </p>
 
@@ -264,20 +188,13 @@ const ProjectEntry = ({ project, index }) => {
 };
 
 const ProjectGallery = () => {
-  const years = projects.map((project) => Number(project.year));
-
   return (
     <MotionConfig reducedMotion="user">
       <section aria-labelledby="projects-title" className="mx-auto max-w-6xl">
-        <motion.header {...reveal} className="mb-10 flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
+        <motion.header {...reveal} className="mb-10">
           <h2 id="projects-title" className="text-5xl font-semibold tracking-tight text-white md:text-7xl">
             Projects
           </h2>
-          <p className="pb-1 text-gray-400 md:pb-2.5">
-            <Label>
-              {String(projects.length + 1).padStart(2, "0")} entries · {Math.min(...years)} to now
-            </Label>
-          </p>
         </motion.header>
 
         <CurrentProject project={currentProject} />
