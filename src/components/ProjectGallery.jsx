@@ -89,14 +89,14 @@ const CurrentProject = ({ project }) => (
       </div>
     </div>
 
-    <div className="relative min-h-[240px] overflow-hidden pl-7 pt-2 sm:pl-10 lg:col-span-7 lg:pl-10 lg:pt-16">
-      <div className="relative h-full min-h-[240px] overflow-hidden rounded-tl-lg border-l border-t border-white/15 shadow-[0_-20px_60px_rgba(0,0,0,0.6)]">
+    <div className="relative flex items-center pb-7 pl-7 pt-2 sm:pb-10 sm:pl-10 lg:col-span-7 lg:py-14 lg:pl-10">
+      <div className="relative aspect-[40/21] w-full overflow-hidden rounded-l-lg border-y border-l border-white/15 shadow-[0_20px_60px_rgba(0,0,0,0.6)]">
         <Image
           src={project.image}
           alt={project.imageAlt}
           fill
-          className="object-cover object-[62%_center]"
-          sizes="(max-width: 1024px) 100vw, 640px"
+          className="object-cover"
+          sizes="(max-width: 1024px) 100vw, 680px"
         />
       </div>
     </div>
