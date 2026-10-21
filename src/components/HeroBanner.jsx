@@ -13,15 +13,7 @@ function HeroBanner() {
   return (
     <header className="relative pt-14 pb-10 md:pt-20 md:pb-14 w-full motion-safe:animate-[fadeIn_700ms_ease-out_both]">
       {/* Top masthead rule */}
-      <div className="flex items-center gap-0 mb-8 origin-left motion-safe:animate-[ruleGrow_600ms_cubic-bezier(0.25,0,0,1)_both]">
-        <div className="h-[2px] flex-1 bg-black dark:bg-white" />
-        <div className="px-5">
-          <span className="text-xs tracking-[0.22em] font-mono text-gray-500 dark:text-gray-400 uppercase">
-            Vol. I &mdash; 2025
-          </span>
-        </div>
-        <div className="h-[2px] flex-1 bg-black dark:bg-white" />
-      </div>
+      <div className="h-[2px] mb-8 bg-black dark:bg-white origin-left motion-safe:animate-[ruleGrow_600ms_cubic-bezier(0.25,0,0,1)_both]" />
 
       {/* Masthead title */}
       <div className="text-center">
