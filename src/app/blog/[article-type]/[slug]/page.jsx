@@ -179,11 +179,8 @@ export default async function Page({ params }) {
         <div className="bg-white dark:bg-black">
           <div className="max-w-3xl mx-auto px-6 sm:px-8">
 
-            {/* Slim metadata + share bar */}
-            <div className="flex items-center justify-between py-5 border-b border-gray-100 dark:border-gray-800/60 mb-12">
-              <div className="flex items-center gap-3 text-[11px] font-mono tracking-widest text-gray-400 dark:text-gray-500 uppercase select-none">
-                <span>Vol. I</span>
-              </div>
+            {/* Share bar */}
+            <div className="flex items-center justify-end py-5 border-b border-gray-100 dark:border-gray-800/60 mb-12">
               <SocialShare url={shareUrl} title={title} description={introduction} />
             </div>
 

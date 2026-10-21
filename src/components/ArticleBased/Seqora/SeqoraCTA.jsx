@@ -10,8 +10,8 @@ import { mountLaunchField, PALETTE } from "./launchField";
  */
 export default function SeqoraCTA({
   href = "https://seqora.dev",
-  title = "The crossed-out lines are the whole product.",
-  description = "Free for Mac and Windows. Tell me what annoys you.",
+  title = "Try it on your own database.",
+  description = "Free on Mac and Windows. Linux is next.",
   label = "Get Seqora",
 }) {
   const canvasRef = useRef(null);
