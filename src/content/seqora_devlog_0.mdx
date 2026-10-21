@@ -6,11 +6,11 @@ date: 21-10-2026
 cover_img: /articles/seqora/cover.jpg
 showAside: true
 hidden: false
-introduction: For the past few months I've been building Seqora, a desktop database client, almost entirely with AI. This first devlog covers why I started, what it is, how it is built, and what I actually mean when I say AI slop.
+introduction: For the past few months I've been building Seqora, a desktop database client, almost entirely with AI. This first devlog covers why I started, what it is, and how it is built.
 ---
 
 <Block>
-For the past few months I've been building Seqora, a desktop database client, almost entirely with AI, and I want to write down how that went while it's still fresh. This is the first devlog. It covers why I started, what the thing is, how it is built, and what I actually mean when I say AI slop.
+For the past few months I've been building Seqora, a desktop database client, almost entirely with AI, and I want to write down how that went while it's still fresh. This is the first devlog. It covers why I started, what the thing is, and how it is built.
 </Block>
 
 <Block>
@@ -18,7 +18,7 @@ For the past few months I've been building Seqora, a desktop database client, al
 
 Every time I opened DBeaver I got a little more annoyed. It takes ages to load. The shortcuts I reached for were never there, and the ones that existed I could never remember. pgAdmin is the same story. Both of them work. Neither looks like it was made in the last ten years.
 
-I was doing more and more backend work, which meant going through one of these every day. So I looked at the modern ones. TablePlus is nice, and it looks like it was made this decade. Then you hit the free tier, which lets you open three tabs. Three. And a limited number of queries. I understand wanting to be paid, I want to be paid too, but a database client that stops you looking at your own database is a strange thing to sell.
+I was doing more and more backend work, which meant going through one of these every day. So I looked at the modern ones. TablePlus is nice, and it looks like it was made this decade. Then you hit the free tier, which lets you open two tabs and two windows at a time. I understand wanting to be paid, I want to be paid too, but a database client that stops you looking at your own database is a strange thing to sell.
 
 I didn't set out to build a product. One weekend I built a prototype that did one thing: connect to a database and let me move around it fast. No edits, no completion, no design to speak of. Just a tree, a grid, and `Ctrl+P` to jump to any table by name. It was ugly and I used it every day, which told me something.
 
@@ -28,7 +28,7 @@ That prototype grew into Seqora. The first commit in the real repo is from 28 Ju
 <Block>
 ## What Seqora is today
 
-Seqora is a desktop database client for PostgreSQL, MySQL, MariaDB and SQLite. Mac and Windows today, Linux soon. Version 0.4.2 as I write this, 750 commits in.
+Seqora is a desktop database client for PostgreSQL, MySQL, MariaDB and SQLite, with more to come. Mac and Windows today, Linux soon. Version 0.4.2 as I write this, 750 commits in.
 
 <figure className="relative left-1/2 w-[min(1120px,calc(100vw-2rem))] -translate-x-1/2 lg:w-[max(100%,min(1120px,calc(100vw-640px)))] my-[72px]">
   <img width="1356" height="785" loading="lazy" decoding="async" src="/articles/seqora/ctrl-p-palette.webp" alt="Seqora's Ctrl+P palette open over the data grid, listing recent tables and then all tables from a SQLite sample database" className="my-6 rounded-lg" />
@@ -43,11 +43,11 @@ The short version of what it does:
 - A schema design mode. You draw the change, read the SQL it will produce, and apply it. Before applying, it rehearses the change inside a transaction and rolls it back, so you find out about the failing constraint before your table does.
 - Object pages for the things that are usually just names in a sidebar: indexes, sequences, functions, views, partitions, triggers, grants, row security.
 - A visual EXPLAIN that draws the plan as row flow and index access, so you can see where the planner guessed 612 rows and found 206,880.
-- Shortcuts for everything I could think of. `Ctrl+P` opens a palette that takes you to any table, query or connection.
+- Close to 40 keyboard shortcuts, for everything I could think of. `Ctrl+P` opens a palette that takes you to any table, query or connection.
 
 Every connection opens read-only until you unlock it. Production connections are marked in colour. There is no account and nothing goes to a server of mine. Credentials live in an encrypted local store keyed from the system keychain.
 
-The core is free, with no tab limit and no query limit. Schema design, the object pages and visual EXPLAIN are Pro, at $99 a year, or $49 a year if you subscribe before the end of 2026. One person built it, and that person is the support desk, so the price is what keeps the lights on.
+The core is free, with no tab limit and no query limit. Schema design, the object pages and visual EXPLAIN are Pro, at $99 a year, or $49 a year if you subscribe before the end of 2026.
 </Block>
 
 <Block>
@@ -75,11 +75,11 @@ I also wrote down a rule for myself, which I've mostly kept: before copying how 
 <Block>
 ## Why Svelte
 
-I started frontend with Vue 2 and liked it. The way it worked made sense to me, and I could hold the whole model in my head. Then I moved to React, because everyone moves to React. I liked bits and pieces of it. Over time the bits I liked got smaller and the code around them got uglier, and I spent more of my day managing React than building things.
+I started frontend with Vue 2 and liked it. The way it worked made sense to me, and I could hold the whole model in my head. Then I moved to React, like most people did. I liked bits and pieces of it. Over time the bits I liked got smaller and the code around them got uglier, and I spent more of my day managing React than building things.
 
 A few years ago I watched a talk by Rich Harris, the person who made Svelte, and it was the first time in a while that a framework felt simple on purpose rather than simple until you looked closely. Svelte 5 with runes is what Seqora is written in. It's also where my most embarrassing bug lives, which I'll get to.
 
-The formal decision record in the repo lists React, Vue, Solid and a Rust-only UI as the options I rejected. The honest reason is shorter than the record: I wanted to enjoy the frontend, and Svelte is the one I enjoy.
+The formal decision record in the repo lists React, Vue, Solid and a Rust-only UI as the options I rejected. The honest reason is shorter than the record. I knew I'd be reading and reviewing a lot of code written by AI, so I wanted it to be code I enjoy reading. For me that's Svelte.
 </Block>
 
 <Block>
@@ -89,7 +89,7 @@ The formal decision record in the repo lists React, Vue, Solid and a Rust-only U
   <Figcaption>Fig.3 - One interface, a native core, four database engines</Figcaption>
 </figure>
 
-The stack is Tauri 2, Svelte 5 and Rust. The UI runs in a webview. Everything that touches a database, a file, the keychain or an SSH tunnel runs in Rust. A database client holds people's credentials, opens tunnels into their servers and runs their queries. I wanted the part that does that to be the part I trust most, and I trust Rust more than I trust myself in TypeScript at 1am.
+The stack is Tauri 2, Svelte 5 and Rust. The UI runs in a webview. Everything that touches a database, a file, the keychain or an SSH tunnel runs in Rust. A database client holds people's credentials, opens tunnels into their servers and runs their queries. I wanted that part in Rust.
 
 Some choices I'm glad about:
 
@@ -105,7 +105,7 @@ Twelve weeks in, the repo has about 400,000 lines of Svelte, TypeScript and Rust
 <Block>
 ## 99.9 per cent
 
-I wrote almost none of the code by hand. Something like 99.9 per cent of the lines were typed by a model. I'm going to say that plainly, because the alternative is the kind of vagueness that makes people trust you less, and because I think the number is the least interesting part of the story.
+I wrote almost none of the code by hand. Something like 99.9 per cent of the lines were typed by a model. The number is the least interesting part of the story.
 
 Here is what I actually did instead of typing.
 
@@ -134,11 +134,9 @@ Slop, to me, is the absence of obsession. It's software where nobody went into e
 
 The other 20 per cent is small, human things. `Ctrl+P` opening the palette with the cursor already in the search box. The grid scrolling back to the top when you switch tables, because that's where you expect to be. A warning when you type a string into an integer column, before the database tells you off. The ER inspector not being confusing. None of that comes out of the first prompt. Each one is several rounds of back and forth with the tool, and the tool doesn't care either way. You have to.
 
-A page from my notebook a few weeks ago read: "Show warning for incorrect type value in table." "Go back to top on table view." "Inspector on ER is confusing." "Explain is a crow's nest." "SQL editor is lagging for big query response." "Idle query stuck for a long time." Every line is crossed out now. None of them was a feature. Every one of them was a reason someone would have closed the app and gone back to DBeaver.
+Katie Dill, who runs design at Stripe, [said something close to this](https://www.youtube.com/watch?v=GLvFTMtw4Jk) on Lenny's Podcast, better than I can: the craft lives in the details that no spec asks for.
 
-Katie Dill, who runs design at Stripe, [said something close to this](https://www.youtube.com/watch?v=GLvFTMtw4Jk&t=195s) on Lenny's Podcast, better than I can: the craft lives in the details that no spec asks for.
-
-So when I say Seqora was built with AI, I mean the typing. When I say it was handcrafted, I mean the crossed-out lines.
+So when I say Seqora was built with AI, I mean the typing. When I say it was handcrafted, I mean those small things.
 </Block>
 
 <Block>
@@ -161,7 +159,7 @@ The short versions.
 <Block>
 ## What is next
 
-All of this is planned for this year, before the founder price ends on 31 December. No dates beyond that, because every date I've ever put in a blog post has been wrong.
+All of this is planned for this year, before the founder price ends on 31 December. A lot more will come after that. The more I use Seqora every day, the more things I find that need adding, and they get added. The same goes for you: if you have feedback or want a feature, let me know.
 
 - **Linux.** It's the most asked-for thing and the sign-up for it is on the site.
 - **MCP.** Seqora will expose your connections to whatever model you already use, with your own key. There will be no AI built into the app itself, and no model of mine in the loop. You bring the model, Seqora brings the database, and you can still read everything before it runs.
@@ -172,7 +170,9 @@ All of this is planned for this year, before the founder price ends on 31 Decemb
 <Block>
 ## Try it
 
-The Free version is at [seqora.dev](https://seqora.dev). No account, no tab limit, Mac and Windows. If you spend your day in a database and something in Seqora annoys you, I want to know, because the crossed-out lines are the whole product.
+The Free version is at [seqora.dev](https://seqora.dev). No account, no tab limit, Mac and Windows.
+
+It started as a weekend prototype I couldn't stop using. Try it on your own database and see if it does the same for you. If something annoys you, tell me.
 
 <SeqoraCTA />
 </Block>
