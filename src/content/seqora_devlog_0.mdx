@@ -30,8 +30,8 @@ That prototype grew into Seqora. The first commit in the real repo is from 28 Ju
 
 Seqora is a desktop database client for PostgreSQL, MySQL, MariaDB and SQLite. Mac and Windows today, Linux soon. Version 0.4.2 as I write this, 750 commits in.
 
-<figure className="relative left-1/2 w-[min(1120px,calc(100vw-2rem))] -translate-x-1/2 lg:w-[max(100%,min(1120px,calc(100vw-640px)))]" style={{ margin: "72px 0px" }}>
-  <img src="/articles/seqora/ctrl-p-palette.webp" alt="Seqora's Ctrl+P palette open over the data grid, listing recent tables and then all tables from a SQLite sample database" style={{ borderRadius: "8px", margin: "24px auto" }} />
+<figure className="relative left-1/2 w-[min(1120px,calc(100vw-2rem))] -translate-x-1/2 lg:w-[max(100%,min(1120px,calc(100vw-640px)))] my-[72px]">
+  <img width="1356" height="785" loading="lazy" decoding="async" src="/articles/seqora/ctrl-p-palette.webp" alt="Seqora's Ctrl+P palette open over the data grid, listing recent tables and then all tables from a SQLite sample database" className="my-6 rounded-lg" />
   <Figcaption>Fig.1 - The main window, with the Ctrl+P palette open over the data grid</Figcaption>
 </figure>
 
@@ -53,14 +53,17 @@ The core is free, with no tab limit, no query limit, and no account. Schema desi
 <Block>
 ## The four questions
 
-{/* TODO: Image — the first page of notes. A photo of the notebook, however rough. */}
-
 The first thing I wrote down was not a feature list. It was four questions I wanted answered at a glance, without clicking anything:
 
 1. Which connection is this action going to hit?
 2. Will it change data?
 3. What just ran, and did it fail?
 4. How does this object relate to that one?
+
+<figure className="my-14">
+  <img width="840" height="1120" loading="lazy" decoding="async" src="/articles/seqora/first-principles-notes.webp" alt="A spiral notebook page headed 'First principles', with 'elara' crossed out and 'seqora' written beside it, listing the four questions in handwriting" className="mx-auto my-6 w-full max-w-[420px] rounded-lg" />
+  <Figcaption>Fig.2 - The first page of notes, from when the project was still called Elara</Figcaption>
+</figure>
 
 Every tool I had used answered those questions somewhere. None of them answered them where I was looking. The connection name was in a dropdown I had scrolled past. Whether a query would write was something I worked out by reading it. The last error was in a log panel I had closed.
 
@@ -82,10 +85,10 @@ The formal decision record in the repo lists React, Vue, Solid and a Rust-only U
 <Block>
 ## How it is built
 
-<figure className="relative left-1/2 w-[min(1120px,calc(100vw-2rem))] -translate-x-1/2 lg:w-[max(100%,min(1120px,calc(100vw-640px)))]" style={{ margin: "72px 0px" }}>
-  <img className="dark:hidden" src="/articles/seqora/architecture-light.svg" alt="Seqora's architecture: a Svelte 5 webview sends commands to a Rust core on Tauri 2, which talks to PostgreSQL, MySQL, MariaDB and SQLite through native drivers and sends events back" style={{ borderRadius: "8px", margin: "24px auto" }} />
-  <img className="hidden dark:block" src="/articles/seqora/architecture-dark.svg" alt="Seqora's architecture: a Svelte 5 webview sends commands to a Rust core on Tauri 2, which talks to PostgreSQL, MySQL, MariaDB and SQLite through native drivers and sends events back" style={{ borderRadius: "8px", margin: "24px auto" }} />
-  <Figcaption>Fig.2 - One interface, a native core, four database engines</Figcaption>
+<figure className="relative left-1/2 w-[min(1120px,calc(100vw-2rem))] -translate-x-1/2 lg:w-[max(100%,min(1120px,calc(100vw-640px)))] my-[72px]">
+  <img className="my-6 rounded-lg dark:hidden" width="1490" height="914" loading="lazy" decoding="async" src="/articles/seqora/architecture-light.svg" alt="Seqora's architecture: a Svelte 5 webview sends commands to a Rust core on Tauri 2, which talks to PostgreSQL, MySQL, MariaDB and SQLite through native drivers and sends events back" />
+  <img className="my-6 hidden rounded-lg dark:block" width="1490" height="914" loading="lazy" decoding="async" src="/articles/seqora/architecture-dark.svg" alt="Seqora's architecture: a Svelte 5 webview sends commands to a Rust core on Tauri 2, which talks to PostgreSQL, MySQL, MariaDB and SQLite through native drivers and sends events back" />
+  <Figcaption>Fig.3 - One interface, a native core, four database engines</Figcaption>
 </figure>
 
 The stack is Tauri 2, Svelte 5 and Rust. The UI runs in a webview. Everything that touches a database, a file, the keychain or an SSH tunnel runs in Rust. A database client holds people's credentials, opens tunnels into their servers and runs their queries. I wanted the part that does that to be the part I trust most, and I trust Rust more than I trust myself in TypeScript at 1am.
