@@ -1,3 +1,5 @@
+import { countWords } from "@/utils/readingTime";
+
 export function extractHeadingsFromMDX(content) {
   if (!content) return [];
 
@@ -17,10 +19,16 @@ export function extractHeadingsFromMDX(content) {
       headings.push({
         level,
         text,
-        id
+        id,
+        start: match.index,
+        bodyStart: match.index + match[0].length,
       });
     }
   }
 
-  return headings;
+  // A section's words run from its heading to the next listed heading
+  return headings.map(({ start, bodyStart, ...heading }, i) => ({
+    ...heading,
+    words: countWords(content.slice(bodyStart, headings[i + 1]?.start ?? content.length)),
+  }));
 }

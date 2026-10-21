@@ -1,9 +1,13 @@
+// Average reading speed: 200-250 words per minute
+// Using 225 as a middle ground
+export const WORDS_PER_MINUTE = 225;
+
 /**
- * Calculate reading time for MDX content
+ * Count the words a reader will actually read in MDX content
  * @param {string} content - The MDX content to analyze
- * @returns {number} - Estimated reading time in minutes
+ * @returns {number} - Word count with markup, code and images removed
  */
-export function calculateReadingTime(content) {
+export function countWords(content) {
   if (!content) return 0;
 
   // Remove MDX/JSX components and frontmatter
@@ -19,13 +23,18 @@ export function calculateReadingTime(content) {
     .trim();
 
   // Count words (split by whitespace and filter empty strings)
-  const words = cleanContent.split(/\s+/).filter(word => word.length > 0);
-  const wordCount = words.length;
+  return cleanContent.split(/\s+/).filter(word => word.length > 0).length;
+}
 
-  // Average reading speed: 200-250 words per minute
-  // Using 225 as a middle ground
-  const wordsPerMinute = 225;
-  const readingTime = Math.ceil(wordCount / wordsPerMinute);
+/**
+ * Calculate reading time for MDX content
+ * @param {string} content - The MDX content to analyze
+ * @returns {number} - Estimated reading time in minutes
+ */
+export function calculateReadingTime(content) {
+  if (!content) return 0;
+
+  const readingTime = Math.ceil(countWords(content) / WORDS_PER_MINUTE);
 
   // Return at least 1 minute
   return Math.max(1, readingTime);

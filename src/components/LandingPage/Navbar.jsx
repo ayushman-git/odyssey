@@ -13,6 +13,9 @@ function Navbar() {
           <ThemeSwitch />
         </div>
       </div>
+
+      {/* Article pages portal the current-section button into the middle of the bar */}
+      <div id="navbar-slot" className="absolute inset-0 flex items-center justify-center pointer-events-none" />
     </nav>
   );
 }

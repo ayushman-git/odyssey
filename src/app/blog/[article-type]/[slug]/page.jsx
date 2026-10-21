@@ -195,7 +195,7 @@ export default async function Page({ params }) {
 
             {/* Table of Contents */}
             {showAside && headings.length > 0 && (
-              <TableOfContents headings={headings} />
+              <TableOfContents headings={headings} title={title} readingTime={readingTime} />
             )}
 
             {/* Main article */}
