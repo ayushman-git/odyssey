@@ -24,7 +24,7 @@ export const Heading = {
   },
   H2: ({ children }) => (
     <h2 
-      className="text-2xl md:text-3xl text-black dark:text-white font-light tracking-tight mt-12 mb-6 leading-tight border-b border-gray-200 dark:border-gray-800 pb-3"
+      className="text-2xl md:text-3xl text-black dark:text-white font-light tracking-tight mt-12 mb-6 leading-tight scroll-mt-20 border-b border-gray-200 dark:border-gray-800 pb-3"
       id={underscoreDelimiter(children)}
     >
       <a 
@@ -41,7 +41,7 @@ export const Heading = {
   ),
   H3: ({ children }) => (
     <h3 
-      className="text-xl md:text-2xl text-black dark:text-white font-light tracking-tight mt-10 mb-4 leading-tight"
+      className="text-xl md:text-2xl text-black dark:text-white font-light tracking-tight mt-10 mb-4 leading-tight scroll-mt-20"
       id={underscoreDelimiter(children)}
     >
       <a 
@@ -58,7 +58,7 @@ export const Heading = {
   ),
   H4: ({ children }) => (
     <h4 
-      className="text-lg md:text-xl text-black dark:text-white font-light tracking-tight mt-10 mb-4 leading-tight"
+      className="text-lg md:text-xl text-black dark:text-white font-light tracking-tight mt-10 mb-4 leading-tight scroll-mt-20"
       id={underscoreDelimiter(children)}
     >
       <a 
