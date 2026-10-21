@@ -1,7 +1,7 @@
 "use client";
 import React from "react";
 import { motion, MotionConfig } from "framer-motion";
-import { currentProject, projects } from "@/data/projects";
+import { projects } from "@/data/projects";
 import Image from "next/image";
 
 const reveal = {
@@ -33,74 +33,6 @@ const ExternalLink = ({ href, project, primary, children }) => (
 
 const Label = ({ children, className = "" }) => (
   <span className={`font-mono text-[11px] uppercase tracking-[0.18em] ${className}`}>{children}</span>
-);
-
-const CurrentProject = ({ project }) => (
-  <motion.article
-    {...reveal}
-    aria-labelledby="current-project-title"
-    style={{ "--accent": project.accent }}
-    className="relative grid grid-cols-1 overflow-hidden rounded-md border border-white/15 bg-[#05080a] lg:grid-cols-12"
-  >
-    {/* Declination circles, borrowed from the star chart in the hero */}
-    <div
-      aria-hidden="true"
-      className="pointer-events-none absolute inset-0 bg-[repeating-radial-gradient(circle_at_88%_115%,transparent_0,transparent_71px,rgba(255,255,255,0.055)_71px,rgba(255,255,255,0.055)_72px)]"
-    />
-
-    <div className="relative p-7 sm:p-10 lg:col-span-5 lg:py-14 lg:pl-12 lg:pr-4">
-      <p className="mb-8 flex items-center gap-2.5 text-[color:var(--accent)]">
-        <span className="relative flex h-2 w-2">
-          <span className="absolute inset-0 rounded-full bg-[color:var(--accent)] opacity-60 motion-safe:animate-ping" />
-          <span className="relative h-2 w-2 rounded-full bg-[color:var(--accent)]" />
-        </span>
-        <Label>Now building</Label>
-      </p>
-
-      <h3 id="current-project-title" className="text-6xl font-semibold leading-none tracking-tight text-white sm:text-7xl">
-        {project.title}
-      </h3>
-      <p className="mt-4 text-xl text-gray-200">{project.tagline}</p>
-
-      <div className="mt-6 max-w-md space-y-4 leading-relaxed text-gray-400">
-        {project.description.map((paragraph) => (
-          <p key={paragraph}>{paragraph}</p>
-        ))}
-      </div>
-
-      <dl className="mt-8 max-w-md border-t border-white/10">
-        {project.facts.map(({ label, value }) => (
-          <div key={label} className="flex gap-4 border-b border-white/10 py-2.5">
-            <dt className="w-24 shrink-0 pt-0.5">
-              <Label className="text-gray-500">{label}</Label>
-            </dt>
-            <dd className="text-sm text-gray-200">{value}</dd>
-          </div>
-        ))}
-      </dl>
-
-      <div className="mt-8 flex flex-wrap items-center gap-x-7 gap-y-3">
-        <ExternalLink href={project.liveUrl} project={project.title} primary>
-          Visit site
-        </ExternalLink>
-        <ExternalLink href={project.releasesUrl} project={project.title}>
-          Tester releases
-        </ExternalLink>
-      </div>
-    </div>
-
-    <div className="relative flex items-center pb-7 pl-7 pt-2 sm:pb-10 sm:pl-10 lg:col-span-7 lg:py-14 lg:pl-10">
-      <div className="relative aspect-[40/21] w-full overflow-hidden rounded-l-lg border-y border-l border-white/15 shadow-[0_20px_60px_rgba(0,0,0,0.6)]">
-        <Image
-          src={project.image}
-          alt={project.imageAlt}
-          fill
-          className="object-cover"
-          sizes="(max-width: 1024px) 100vw, 680px"
-        />
-      </div>
-    </div>
-  </motion.article>
 );
 
 const ProjectEntry = ({ project, index }) => {
@@ -177,9 +109,11 @@ const ProjectEntry = ({ project, index }) => {
                 Visit site
               </ExternalLink>
             )}
-            <ExternalLink href={project.codeUrl} project={project.title} primary={!project.liveUrl}>
-              Source code
-            </ExternalLink>
+            {project.codeUrl && (
+              <ExternalLink href={project.codeUrl} project={project.title} primary={!project.liveUrl}>
+                Source code
+              </ExternalLink>
+            )}
           </div>
         </div>
       </div>
@@ -197,9 +131,7 @@ const ProjectGallery = () => {
           </h2>
         </motion.header>
 
-        <CurrentProject project={currentProject} />
-
-        <div className="mt-20 space-y-16 md:mt-28 md:space-y-24">
+        <div className="space-y-16 md:space-y-24">
           {projects.map((project, index) => (
             <ProjectEntry key={project.id} project={project} index={index} />
           ))}
