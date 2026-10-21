@@ -1,58 +1,29 @@
 /*
- * Which model was on the job, week by week, from the first commit to today.
- * One lane per model, filled where it was in use. Colours follow the
+ * Which model was on the job, week by week, from the first commit to the day
+ * the post went up. One lane per model, filled where it was in use. Plain
+ * HTML so the labels stay the site's type size on a phone. Colours follow the
  * architecture diagram: amber for Anthropic, slate for OpenAI, in both themes.
- * Icons are the OpenAI and Anthropic marks, drawn in the lane's own colour.
+ * The icons are the OpenAI and Anthropic marks, drawn in the lane's colour.
  */
 const START = Date.UTC(2026, 6, 28); // 28 July 2026, first commit
-const END = Date.UTC(2026, 9, 21); // 21 October 2026, as I write this
+const END = Date.UTC(2026, 9, 20); // 20 October 2026, the post's date
 const SWITCH = Date.UTC(2026, 8, 22); // moved to Claude Code
 
 const LANES = [
-  {
-    name: "GPT 5.6, Sol, Luna",
-    job: "first drafts",
-    vendor: "openai",
-    from: START,
-    to: SWITCH,
-  },
-  {
-    name: "Fable",
-    job: "planning",
-    vendor: "anthropic",
-    from: SWITCH,
-    to: END,
-  },
-  {
-    name: "Opus",
-    job: "typing",
-    vendor: "anthropic",
-    from: SWITCH,
-    to: END,
-  },
-  {
-    name: "Sol 6.1, Astra",
-    job: "testing, assets",
-    vendor: "openai",
-    from: Date.UTC(2026, 8, 1),
-    to: END,
-  },
+  { name: "GPT 5.6, Sol, Luna", job: "first drafts", vendor: "openai", from: START, to: SWITCH },
+  { name: "Fable", job: "planning", vendor: "anthropic", from: SWITCH, to: END },
+  { name: "Opus", job: "typing", vendor: "anthropic", from: SWITCH, to: END },
+  { name: "Sol 6.1, Astra", job: "testing, assets", vendor: "openai", from: Date.UTC(2026, 8, 1), to: END },
 ];
 
 const TICKS = [
   { at: START, label: "28 Jul" },
   { at: Date.UTC(2026, 8, 1), label: "1 Sep" },
   { at: Date.UTC(2026, 9, 1), label: "1 Oct" },
-  { at: END, label: "21 Oct" },
+  { at: END, label: "20 Oct" },
 ];
 
-const LEFT = 232;
-const RIGHT = 716; // leaves room for the last tick label inside the 760 frame
-const TOP = 56;
-const ROW = 58;
-const BAR = 26;
-
-const x = (t) => LEFT + ((t - START) / (END - START)) * (RIGHT - LEFT);
+const pct = (t) => ((t - START) / (END - START)) * 100;
 
 const PATHS = {
   openai:
@@ -61,95 +32,90 @@ const PATHS = {
     "M17.3041 3.541h-3.6718l6.696 16.918H24Zm-10.6082 0L0 20.459h3.7442l1.3693-3.5527h7.0052l1.3693 3.5528h3.7442L10.5363 3.5409Zm-.3712 10.2232 2.2914-5.9456 2.2914 5.9456Z",
 };
 
-const STYLE = {
-  anthropic: {
-    bar: "fill-[#fff4e6] stroke-[#b97934] dark:fill-[#22190d] dark:stroke-[#ad763b]",
-    icon: "fill-[#b97934] dark:fill-[#ad763b]",
-  },
-  openai: {
-    bar: "fill-[#eef0f3] stroke-[#657184] dark:fill-[#181d25] dark:stroke-[#848e9e]",
-    icon: "fill-[#657184] dark:fill-[#848e9e]",
-  },
+const BAR = {
+  anthropic:
+    "border-[#b97934] bg-[#fff4e6] text-[#b97934] dark:border-[#ad763b] dark:bg-[#22190d] dark:text-[#ad763b]",
+  openai:
+    "border-[#657184] bg-[#eef0f3] text-[#657184] dark:border-[#848e9e] dark:bg-[#181d25] dark:text-[#848e9e]",
 };
 
-export default function ModelTimeline() {
-  const height = TOP + LANES.length * ROW + 44;
+function Mark({ vendor }) {
   return (
-    <svg
-      viewBox={`0 0 760 ${height}`}
-      width="100%"
+    <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" className="shrink-0 fill-current">
+      <path d={PATHS[vendor]} />
+    </svg>
+  );
+}
+
+export default function ModelTimeline() {
+  return (
+    <div
+      className="not-prose mx-auto my-6 w-full max-w-[680px]"
       role="img"
       aria-label="Which model was on the job, by week. GPT 5.6, Sol and Luna on Codex from 28 July to late September. Fable and Opus in Claude Code from late September on. Sol 6.1 and Astra on Codex from September on, for testing and assets."
-      className="mx-auto block w-full max-w-[760px] font-light"
-      fontSize="16"
     >
-      {TICKS.map((tick) => (
-        <g key={tick.label}>
-          <line
-            x1={x(tick.at)}
-            x2={x(tick.at)}
-            y1={TOP - 10}
-            y2={TOP + LANES.length * ROW - 8}
-            className="stroke-gray-200 dark:stroke-gray-800"
-            strokeWidth="1"
-          />
-          <text
-            x={x(tick.at)}
-            y={TOP - 22}
-            textAnchor="middle"
-            fontSize="13"
-            className="fill-gray-500 dark:fill-gray-400"
-          >
-            {tick.label}
-          </text>
-        </g>
-      ))}
-
-      <line
-        x1={x(SWITCH)}
-        x2={x(SWITCH)}
-        y1={TOP - 10}
-        y2={TOP + LANES.length * ROW - 8}
-        className="stroke-gray-400 dark:stroke-gray-500"
-        strokeWidth="1"
-        strokeDasharray="3 4"
-      />
-      <text
-        x={x(SWITCH)}
-        y={TOP + LANES.length * ROW + 14}
-        textAnchor="middle"
-        fontSize="13"
-        className="fill-gray-500 dark:fill-gray-400"
-      >
-        moved to Claude Code
-      </text>
-
-      {LANES.map((lane, i) => {
-        const y = TOP + i * ROW;
-        const style = STYLE[lane.vendor];
-        const x0 = x(lane.from);
-        const w = Math.max(8, x(lane.to) - x0);
-        return (
-          <g key={lane.name}>
-            <text x="0" y={y + 9} dominantBaseline="central" className="fill-gray-700 dark:fill-gray-300">
-              {lane.name}
-            </text>
-            <text
-              x="0"
-              y={y + 29}
-              dominantBaseline="central"
-              fontSize="13"
-              className="fill-gray-500 dark:fill-gray-400"
+      <div className="flex flex-col gap-4 sm:gap-3">
+        <div className="relative hidden h-5 sm:ml-52 sm:block">
+          {TICKS.map((tick, i) => (
+            <span
+              key={tick.label}
+              className="absolute top-0 whitespace-nowrap text-xs text-gray-500 dark:text-gray-400"
+              style={{
+                left: `${pct(tick.at)}%`,
+                transform: i === 0 ? "none" : i === TICKS.length - 1 ? "translateX(-100%)" : "translateX(-50%)",
+              }}
             >
-              {lane.job}
-            </text>
-            <rect x={x0} y={y} width={w} height={BAR} rx="4" className={style.bar} strokeWidth="1.5" />
-            <g transform={`translate(${x0 + 8} ${y + 5}) scale(0.667)`} className={style.icon}>
-              <path d={PATHS[lane.vendor]} />
-            </g>
-          </g>
-        );
-      })}
-    </svg>
+              {tick.label}
+            </span>
+          ))}
+        </div>
+
+        <div className="relative flex flex-col gap-4 sm:gap-3">
+          <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-0 right-0 sm:left-52">
+            {TICKS.map((tick) => (
+              <div
+                key={tick.label}
+                className="absolute inset-y-0 hidden border-l border-gray-200 sm:block dark:border-gray-800"
+                style={{ left: `${pct(tick.at)}%` }}
+              />
+            ))}
+            <div
+              className="absolute inset-y-0 border-l border-dashed border-gray-400 dark:border-gray-500"
+              style={{ left: `${pct(SWITCH)}%` }}
+            />
+          </div>
+
+          {LANES.map((lane) => (
+            <div key={lane.name} className="flex flex-col gap-1.5 sm:flex-row sm:items-center">
+              <div className="sm:w-52 sm:shrink-0">
+                <div className="text-base font-light leading-tight text-gray-700 dark:text-gray-300">{lane.name}</div>
+                <div className="text-xs text-gray-500 dark:text-gray-400">{lane.job}</div>
+              </div>
+              <div className="relative h-8 w-full sm:flex-1">
+                <div
+                  className={"absolute inset-y-0 flex items-center gap-2 rounded border px-2 " + BAR[lane.vendor]}
+                  style={{ left: `${pct(lane.from)}%`, width: `${pct(lane.to) - pct(lane.from)}%` }}
+                >
+                  <Mark vendor={lane.vendor} />
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <div className="relative hidden h-5 sm:ml-52 sm:block">
+          <span
+            className="absolute top-0 -translate-x-1/2 whitespace-nowrap text-xs text-gray-500 dark:text-gray-400"
+            style={{ left: `${pct(SWITCH)}%` }}
+          >
+            moved to Claude Code
+          </span>
+        </div>
+
+        <p className="m-0 text-xs text-gray-500 sm:hidden dark:text-gray-400">
+          28 July on the left, 20 October on the right. The dashed line is 22 September.
+        </p>
+      </div>
+    </div>
   );
 }
