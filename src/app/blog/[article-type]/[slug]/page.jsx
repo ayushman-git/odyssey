@@ -2,6 +2,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getArticle, getArticles } from "@/lib/posts";
+import { getCoverSize } from "@/lib/coverSize";
+import { cormorant } from "@/lib/fonts/cormorant";
 import { BLUR_DATA_URLS } from "@/data/constants";
 import CustomMDX from "@/components/mdx/mdx-remote";
 import { convertToSlug, formatDateString, generatePageMetadata } from "@/utils/index.js";
@@ -49,9 +51,19 @@ export default async function Page({ params }) {
   const { slug, 'article-type': articleType } = await params;
   const article = await getArticle(slug);
   if (!article) notFound();
-  const { title, cover_img, type, fileContent, date, showAside, introduction, readingTime } =
-    article;
+  const {
+    title,
+    cover_img,
+    cover_caption,
+    type,
+    fileContent,
+    date,
+    showAside,
+    introduction,
+    readingTime,
+  } = article;
   const formattedDate = formatDateString(date);
+  const coverSize = await getCoverSize(cover_img);
   const shareUrl = `https://ayushman.dev/blog/${articleType}/${slug}`;
 
   const headings = showAside ? extractHeadingsFromMDX(fileContent) : [];
@@ -102,81 +114,78 @@ export default async function Page({ params }) {
         }}
       />
 
-      <div className="w-full">
-        {/* Full-bleed Hero */}
-        <div className="relative w-full h-[72vh] min-h-[440px] max-h-[740px] overflow-hidden">
-          {/* Floating breadcrumb */}
-          <div className="absolute top-0 left-0 right-0 z-20 pt-6">
-            <div className="max-w-3xl mx-auto px-6 sm:px-8">
-              <nav
-                className="flex items-center gap-2 text-[11px] font-mono tracking-widest uppercase text-white/50"
-                aria-label="Breadcrumb"
-              >
-                <Link href="/blog" className="hover:text-white/90 transition-colors">
-                  Odyssey
-                </Link>
-                <span className="opacity-30">/</span>
-                <Link
-                  href={`/blog?filter=${encodeURIComponent(type)}`}
-                  className="hover:text-white/90 transition-colors capitalize"
-                >
-                  {type}
-                </Link>
-              </nav>
-            </div>
-          </div>
+      <div className="w-full bg-white dark:bg-black">
+        {/* Title block in the reading column, set like the index card */}
+        <header className="max-w-3xl mx-auto px-6 sm:px-8 pt-8 sm:pt-20">
+          <nav
+            className="flex items-center gap-2 text-[11px] font-mono tracking-widest uppercase text-gray-400 dark:text-white/40"
+            aria-label="Breadcrumb"
+          >
+            <Link href="/blog" className="hover:text-black dark:hover:text-white/90 transition-colors">
+              Odyssey
+            </Link>
+            <span className="opacity-40">/</span>
+            <Link
+              href={`/blog?filter=${encodeURIComponent(type)}`}
+              className="hover:text-black dark:hover:text-white/90 transition-colors capitalize"
+            >
+              {type}
+            </Link>
+          </nav>
 
-          {/* Cover Image */}
+          <h1
+            className={`${cormorant.className} text-black dark:text-white text-[clamp(2.5rem,6vw,4.25rem)] font-light tracking-tight leading-[1.04] text-balance mt-7 mb-7`}
+          >
+            {title}
+          </h1>
+
+          {/* Author + metadata row */}
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+            <div className="flex items-center gap-2.5">
+              <div className="w-5 h-px bg-gray-300 dark:bg-white/30" />
+              <p className={`${meowScript.className} text-[1.15rem] text-gray-800 dark:text-white/80 leading-none`}>
+                Ayushman
+              </p>
+            </div>
+            <div className="w-px h-3.5 bg-gray-200 dark:bg-white/20 hidden sm:block" />
+            <span className="text-[11px] font-mono text-gray-500 dark:text-white/45 tracking-wide">
+              {formattedDate}
+            </span>
+            {readingTime && (
+              <>
+                <div className="w-px h-3.5 bg-gray-200 dark:bg-white/20 hidden sm:block" />
+                <span className="text-[11px] font-mono text-gray-500 dark:text-white/45 tracking-wide">
+                  {formatReadingTime(readingTime)}
+                </span>
+              </>
+            )}
+          </div>
+        </header>
+
+        {/* Cover plate: uncropped at its own ratio. Same breakout width as in-article
+            figures, which narrows on desktop to clear the fixed table of contents. */}
+        <figure className="w-[min(1120px,calc(100vw-2rem))] lg:w-[max(44rem,min(1120px,calc(100vw-640px)))] mx-auto mt-12 sm:mt-14">
           <Image
             src={cover_img}
+            width={coverSize.width}
+            height={coverSize.height}
             quality={85}
-            fill
             priority
             placeholder="blur"
             blurDataURL={BLUR_DATA_URLS.COVER_IMG}
             alt={`Cover image for article: ${title}`}
-            sizes="100vw"
-            style={{ objectFit: "cover" }}
+            sizes="(max-width: 1152px) 100vw, 1120px"
+            className="w-full h-auto border border-gray-100 dark:border-gray-800/60"
           />
-
-          {/* Gradient: subtle dark vignette + strong bottom fade */}
-          <div className="absolute inset-0 bg-gradient-to-t from-black via-black/55 to-black/15" />
-
-          {/* Title block anchored to the bottom of the hero */}
-          <div className="absolute bottom-0 left-0 right-0 pb-10 sm:pb-14">
-            <div className="max-w-3xl mx-auto px-6 sm:px-8">
-              {/* Title */}
-              <h1 className="text-white text-[clamp(1.75rem,5vw,3.5rem)] font-light tracking-tight leading-[1.1] mb-6 max-w-3xl">
-                {title}
-              </h1>
-
-              {/* Author + metadata row */}
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-                <div className="flex items-center gap-2.5">
-                  <div className="w-5 h-px bg-white/30" />
-                  <p className={`${meowScript.className} text-[1.15rem] text-white/80 leading-none`}>
-                    Ayushman
-                  </p>
-                </div>
-                <div className="w-px h-3.5 bg-white/20 hidden sm:block" />
-                <span className="text-[11px] font-mono text-white/45 tracking-wide">
-                  {formattedDate}
-                </span>
-                {readingTime && (
-                  <>
-                    <div className="w-px h-3.5 bg-white/20 hidden sm:block" />
-                    <span className="text-[11px] font-mono text-white/45 tracking-wide">
-                      {formatReadingTime(readingTime)}
-                    </span>
-                  </>
-                )}
-              </div>
-            </div>
-          </div>
-        </div>
+          {cover_caption && (
+            <figcaption className="text-gray-700 text-sm text-center dark:text-gray-400 my-4">
+              {cover_caption}
+            </figcaption>
+          )}
+        </figure>
 
         {/* Article body */}
-        <div className="bg-white dark:bg-black">
+        <div>
           <div className="max-w-3xl mx-auto px-6 sm:px-8">
 
             {/* Share bar */}
