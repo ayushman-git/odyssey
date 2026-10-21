@@ -32,6 +32,7 @@ const components = {
   ul: Typography.Ul,
   b: Typography.B,
   strong: Typography.Strong,
+  a: Typography.A,
   code: Typography.Code,
   img: PreviewableImage,
 };
