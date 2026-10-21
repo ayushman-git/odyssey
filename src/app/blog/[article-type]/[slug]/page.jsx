@@ -12,7 +12,6 @@ import {
   TableOfContents,
   SocialShare,
   ReadProgressBar,
-  ViewCounter,
 } from "./ArticleClientComponents";
 
 const meowScript = Meow_Script({
@@ -184,8 +183,6 @@ export default async function Page({ params }) {
             <div className="flex items-center justify-between py-5 border-b border-gray-100 dark:border-gray-800/60 mb-12">
               <div className="flex items-center gap-3 text-[11px] font-mono tracking-widest text-gray-400 dark:text-gray-500 uppercase select-none">
                 <span>Vol. I</span>
-                <span className="opacity-30">·</span>
-                <ViewCounter slug={slug} />
               </div>
               <SocialShare url={shareUrl} title={title} description={introduction} />
             </div>

@@ -14,7 +14,3 @@ export const ReadProgressBar = dynamic(
   () => import("@/components/ReadProgressBar"),
   { ssr: false }
 );
-export const ViewCounter = dynamic(
-  () => import("@/components/ViewCounter"),
-  { ssr: false }
-);
