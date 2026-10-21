@@ -146,11 +146,6 @@ export default async function Page({ params }) {
           {/* Title block anchored to the bottom of the hero */}
           <div className="absolute bottom-0 left-0 right-0 pb-10 sm:pb-14">
             <div className="max-w-3xl mx-auto px-6 sm:px-8">
-              {/* Article type tag */}
-              <span className="inline-block mb-5 text-[10px] font-mono tracking-[0.22em] uppercase text-white/50 border border-white/20 px-2.5 py-1 rounded-[2px]">
-                {type}
-              </span>
-
               {/* Title */}
               <h1 className="text-white text-[clamp(1.75rem,5vw,3.5rem)] font-light tracking-tight leading-[1.1] mb-6 max-w-3xl">
                 {title}
