@@ -20,9 +20,9 @@ export default function ArticleGrid({ articles }) {
 
   return (
     <section className="grid grid-cols-1 lg:grid-cols-2 gap-6 pt-6 pb-16">
-      {articles.map((article, i) => (
+      {articles.map((article) => (
         <div key={article.slug} className="h-full">
-          <ArticleCardOptimized details={article} index={i + 1} />
+          <ArticleCardOptimized details={article} />
         </div>
       ))}
     </section>

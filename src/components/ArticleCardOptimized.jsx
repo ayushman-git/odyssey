@@ -17,9 +17,7 @@ const formatDate = (dateString) => {
 };
 
 // Server component version for better performance
-export default function ArticleCard({ details, index }) {
-  const indexStr = String(index ?? 1).padStart(2, "0");
-
+export default function ArticleCard({ details }) {
   if (details.disabled) {
     return (
       <div className="group relative border border-gray-100 dark:border-gray-800 opacity-40 cursor-not-allowed h-full">
@@ -56,13 +54,6 @@ export default function ArticleCard({ details, index }) {
       href={`/blog/${convertToSlug(details.type)}/${details.slug}`}
       className="group relative block border border-gray-200 dark:border-gray-700 hover:border-gray-400 dark:hover:border-gray-500 transition-colors duration-300 h-full"
     >
-      {/* Article index badge */}
-      <div className="absolute top-3 left-3 z-10">
-        <span className="text-xs font-mono tracking-[0.16em] text-gray-600 dark:text-gray-400 bg-white/85 dark:bg-black/80 backdrop-blur-sm px-2 py-0.5">
-          {indexStr}
-        </span>
-      </div>
-
       <div className="aspect-[3/2] overflow-hidden border-b border-gray-200 dark:border-gray-700">
         {details.cover_img && (
           <Image
