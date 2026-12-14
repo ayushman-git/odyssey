@@ -452,7 +452,7 @@ function PerTitleEncodingDemo() {
           <li><strong>Animated films</strong> like "Grave of the Fireflies" can achieve excellent quality at lower bitrates due to simpler motion patterns and consistent visual elements.</li>
           <li><strong>Documentaries</strong> with static shots and minimal movement compress most efficiently, requiring the lowest bitrates.</li>
         </ul>
-        <p>This per-title approach means Netflix can deliver consistent quality while using 20-40% less bandwidth compared to fixed bitrate ladders.</p>
+        <p>When Netflix introduced this in 2015, its best 1080p stream of one ordinary drama episode needed 20% less data, with no visible loss. The bitrates in this chart are illustrative.</p>
       </div>
     </div>
   );

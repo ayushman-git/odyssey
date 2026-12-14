@@ -14,7 +14,7 @@ const NetflixEncodingVersions = () => {
   // Constants for data generation
   const numVersions = 1200;
   const codecs = ['AV1', 'VP9', 'H264', 'HEVC'];
-  const resolutions = ['240p', '360p', '480p', '720p', '1080p', '1440p', '4K', '8K'];
+  const resolutions = ['240p', '360p', '480p', '720p', '1080p', '1440p', '4K'];
   const audioLanguages = ['English', 'Spanish', 'French', 'German', 'Japanese', 'Mandarin'];
   const subtitleLanguages = ['None', 'English', 'Spanish', 'French', 'German', 'Japanese', 'Mandarin'];
   
@@ -74,7 +74,6 @@ const NetflixEncodingVersions = () => {
       case '1080p': return 6;
       case '1440p': return 7;
       case '4K': return 8;
-      case '8K': return 9;
       default: return 4;
     }
   };
@@ -308,7 +307,7 @@ const NetflixEncodingVersions = () => {
         color: '#6b7280', 
         fontSize: '0.875rem'
       }}>
-        Behind every Play button is a buffet of 1,200 hand-prepared variations — your device just picks the perfect bite.
+        What 1,200 versions of one show might look like — your device just picks the right one. The mix shown here is random.
       </div>
     </div>
   );

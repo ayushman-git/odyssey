@@ -72,7 +72,7 @@ const NetflixOpenConnectFlow = () => {
     {
       id: "steering-service",
       position: positions.steeringService,
-      data: { label: "Steering Service\n(CODA)" },
+      data: { label: "Steering Service" },
       style: awsStyle,
       animated: true,
     },

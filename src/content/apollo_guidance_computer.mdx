@@ -3,58 +3,63 @@ author: Ayushman Gupta
 title: "The 4KB Computer That Landed on the Moon"
 type: Space Software
 date: 23-03-2026
+updated: 14-12-2026
 cover_img: https://github.com/ayushman-git/moonbox/blob/main/assets/images/apollo.jpg?raw=true
 showAside: true
-introduction: On July 20, 1969, a computer with less memory than a modern calculator guided two humans to the surface of the Moon. Then it nearly crashed. The software saved itself.
+seo_title: "Apollo Guidance Computer and the 1202 Alarm"
+seo_description: "How the Apollo Guidance Computer ran the Moon landing on 4KB of RAM, what the 1202 alarm meant, and why the software recovered. With interactive demos."
+introduction: On July 20, 1969, a computer with less memory than a modern calculator guided two humans to the surface of the Moon. Then it ran out of time, again and again. The software saved itself.
 ---
 
-> The computer was doing its job magnificently. It was overtasked, and it was coping.
+> We looked down at the list at that alarm, and, yes, right, if it doesn't reoccur too often, we're fine.
 >
-> *— Jack Garman, NASA flight controller, July 20, 1969*
+> *— Jack Garman, NASA, recalling the 1202 alarm [in 2001](https://www.collectspace.com/news/news-092016b-obituary-jack-garman-apollo11.html)*
 
 <Block>
 # Introduction
 
-It is 102 hours and 45 minutes into the Apollo 11 mission. Neil Armstrong and Buzz Aldrin are sealed inside the *Eagle* lunar module, descending toward the Sea of Tranquility at 3,000 feet per minute. Houston is watching. The world is watching. And then, at 60,000 feet above the Moon, a four-digit number appears on the panel between them.
+It is 102 hours and 38 minutes into the Apollo 11 mission. Neil Armstrong and Buzz Aldrin are standing inside the *Eagle* lunar module, five minutes into the engine burn that will take them down to the Sea of Tranquility. Houston is watching. The world is watching. And then, about 33,500 feet above the Moon, a warning light comes on. Aldrin asks the computer what is wrong, and it answers with a code.
 
 **1202.**
 
-Neither astronaut had seen that alarm in training. Flight Director Gene Kranz asked his controllers for a GO/NO-GO call in 30 seconds. The call came back from a 24-year-old flight controller named Jack Garman, working from a handwritten cheat sheet of alarm codes tucked under his console: "GO. We're GO on that alarm."
+It was [not an alarm they had seen in their simulations](https://www.nasa.gov/wp-content/uploads/static/history/alsj/a11/a11.landing.html). Sixteen seconds later Armstrong's voice came down the line: "Give us a reading on the 1202 Program Alarm." Eleven seconds after that, Houston replied: "We're Go on that alarm."
 
-The computer, he knew, was doing exactly what it was designed to do.
+Behind that answer was a 24-year-old NASA engineer named Jack Garman, sitting in a back room with a handwritten list of alarm codes under the glass of his console.
 
-This is the story of that computer. A machine so constrained by today's standards it barely qualifies as a calculator, yet sophisticated enough to run a real-time operating system, manage competing programs by priority, and gracefully recover from its own overflow. It had 4 kilobytes of RAM. It landed on the Moon.
+The computer was doing exactly what it was designed to do.
+
+This is the story of that computer. The text of this article alone would fill its working memory several times over. Yet it ran a real-time operating system, managed competing programs by priority, and recovered gracefully from its own overload. It had 4 kilobytes of RAM. It landed on the Moon.
 </Block>
 
 <Block>
 # Chapter 1: The Machine
 
-The Apollo Guidance Computer (AGC) was designed in the early 1960s by a team at MIT's Instrumentation Laboratory, led by Charles Stark Draper. The hardware was radical for its time. It was among the first computers ever built using integrated circuits rather than individual transistors — a decision that made it small enough to actually fly.
+The Apollo Guidance Computer (AGC) was designed in the early 1960s at MIT's Instrumentation Laboratory, led by Charles Stark Draper. The hardware was radical for its time. It was among the first computers built from integrated circuits rather than individual transistors, a decision that made it small enough to fly. [About 5,600 logic gates](https://www.doneyles.com/LM/Tales.html), all of a single type, did everything.
 
 But what makes it remarkable today is not what it had. It is what it did not have.
 
 ## The Numbers
 
-The Block II AGC used on Apollo 11 operated at **2.048 MHz**, roughly 85,000 instructions per second. For comparison, the processor in a modern smartwatch runs at approximately 64 million instructions per second. The AGC was slower by a factor of 750.
+The Block II AGC used on Apollo 11 ran from a **2.048 MHz** clock. The number that mattered more was its memory cycle: 11.7 microseconds to read or write one word, or about 85,000 cycles a second. A simple addition took two of them. Call it 40,000 additions per second, with nothing else going on.
 
 <AGCClockComparison />
 
 Its memory was split into two types:
 
-- **erasable core memory (RAM):** 2,048 words of 15 bits each, approximately 4 kilobytes. This is where the computer did all its live work: navigation state, current job tables, sensor readings, display buffers.
-- **fixed core rope memory (ROM):** 36,864 words, approximately 72 kilobytes. This is where the software lived.
+- **Erasable core memory (RAM):** 2,048 words of 15 bits plus a parity bit, or 4 kilobytes. This is where the computer did all its live work: navigation state, job tables, sensor readings, display buffers.
+- **Fixed core rope memory (ROM):** 36,864 words, about 72 kilobytes. This is where the software lived.
 
-The ROM was not a chip. It was a physical object: copper wire, hand-threaded through tiny magnetic cores by factory workers in a process that took months. A wire threaded *through* a core represented a binary 1; a wire looped *around* it represented a 0. The software was literally woven into metal. If you found a bug after the ROM was manufactured, you ordered a new ROM and waited.
+The ROM was not a chip. It was a physical object: wire, threaded by hand through rows of small magnetic cores. A wire *through* a core was a 1. A wire *around* it was a 0. The software was literally woven. One module took [about eight weeks and $15,000](https://www.righto.com/2019/07/software-woven-into-wire-core-rope-and.html) to make, so the programs had to be frozen months before launch. There was no last-minute patch.
 
 <AGCMemoryMap />
 
 ## The Interface
 
-The crew interacted with the AGC through a single unit called the **DSKY** (Display and Keyboard, pronounced *dis-key*). It had a numeric keypad, two rows of indicator lights, and three pairs of five-digit display windows labelled VERB, NOUN, and three data registers. Every interaction was expressed as a two-digit VERB code and a two-digit NOUN code.
+The crew talked to the AGC through a unit called the **DSKY** (Display and Keyboard, pronounced *dis-key*). It had 19 keys, a panel of warning lights, three two-digit windows labelled PROG, VERB and NOUN, and three five-digit registers below them. A verb said what to do. A noun said what to do it to.
 
-VERB 16, NOUN 68: display current altitude, velocity, and altitude rate. VERB 99: request crew permission to continue. VERB 37, NOUN 63: switch to the powered descent program.
+VERB 16, NOUN 68: keep showing me the distance to the landing site, the time left in this phase, and how far the radar's altitude is from yours. VERB 5, NOUN 9: show me the alarm codes. VERB 37, then 63: start the landing program. And when a flashing VERB 99 appeared, the computer was asking the crew something: shall I light the engine?
 
-It was the most spartan user interface ever used in life-or-death conditions. And the crew learned to love it.
+It was about as spartan as an interface can be, and two people landed a spacecraft with it.
 
 <DSKYPanel />
 </Block>
@@ -62,105 +67,126 @@ It was the most spartan user interface ever used in life-or-death conditions. An
 <Block>
 # Chapter 2: The Operating System
 
-Most people know the hardware constraints. Fewer know that the AGC ran a real-time operating system — a proper one, with a scheduler, priority levels, and concurrent program execution — all inside those 4 kilobytes.
+Most people know the hardware constraints. Fewer know that the AGC ran a real-time operating system, a proper one with a scheduler, priority levels and many programs sharing one processor, all inside those 4 kilobytes.
 
-The OS was called the **Executive**, or EXEC. It was written by a small team at MIT, and it solved a genuinely hard problem: how do you make a single processor do many things at once when some of those things are far more urgent than others?
+It was called the **Executive**. Hal Laning designed it at MIT, and it solved a hard problem: how do you make a single processor do many things at once when some of them are far more urgent than others? Don Eyles, who wrote much of the lunar landing code, explains [how it worked](https://www.doneyles.com/LM/Tales.html) better than anyone.
 
 ## Jobs and Tasks
 
-The EXEC distinguished between two types of work:
+The Executive separated work into two kinds.
 
-**Jobs** were long-running programs: guidance calculations, navigation updates, display management. They ran to completion but could be suspended if something more important needed to happen. The EXEC maintained a table of up to **8 concurrent jobs**, each assigned a priority from 1 (highest) to 8 (lowest).
+**Jobs** were the long programs: guidance, navigation, displays. Each had a priority, and a higher number meant more important. Whenever a more important job was waiting, the running one was set aside and picked up again later. To be set aside, a job needed somewhere to keep its place, so each one was given a **core set** of 12 words. There were **eight core sets**. Jobs that did vector maths also needed a larger scratch area, called a **VAC area**. There were five.
 
-**Tasks** were short, time-critical routines triggered on a precise schedule. Reading the IMU 25 times per second, for example. Tasks ran on a countdown timer and could interrupt jobs mid-execution.
+**Tasks** were short routines that had to run at an exact time. A list called the Waitlist counted down to each one, and when its moment came it cut in ahead of any job. Reading the accelerometers was a task. During the landing it ran every two seconds, precisely.
 
-The EXEC's scheduler ran continuously in the background. When a job finished or yielded, the scheduler examined the job table and dispatched the highest-priority waiting job. Lower-priority work only ran when nothing more urgent was pending. This is called **preemptive priority scheduling**, and it is still the fundamental model used in every real-time OS today, from Mars rovers to pacemakers.
+This is **priority scheduling**, and it is still how real-time systems work today, from Mars rovers to pacemakers.
 
-## Protected State
+## The Biggest Job
 
-One of the EXEC's most important design decisions was what to do when things went wrong.
+One job matters most to this story. It was called **SERVICER**. Every two seconds, the accelerometer task requested it, and it worked out where the lander was, where it should be going, how hard the engine should push, and what to show the crew.
 
-The team at MIT understood that space was a hostile environment and that software errors were inevitable. So the navigation and attitude state — position, velocity, and orientation — were stored in a dedicated section of erasable memory that was **never overwritten by non-critical programs**. If the computer had to restart, the most important data would survive.
+It was the longest job in the landing, so it was given a low priority. Short, urgent work could cut in, and SERVICER would use whatever time was left. That was fine as long as it finished within its two seconds. Nobody had planned for what would happen if it did not.
 
-This was not an accident. It was a deliberate engineering choice that would prove its worth on July 20, 1969.
+## Built to Be Switched Off
+
+About a year before Apollo 11, the programmers were handed a requirement that sounded absurd: the computer should be able to stop and start again, in the middle of a landing, without disturbing the landing.
+
+The worry was hardware. A dip in power could wipe out whatever the processor was doing. So the team added **restart protection**. Each vital calculation recorded waypoints as it went. After a restart, the computer looked up the last waypoint and carried on from there. Anything not marked as vital simply disappeared.
+
+The simulator in Cambridge had a button that forced a restart. They used to press it at random, hoping to find a bug.
 </Block>
 
 <Block>
 # Chapter 3: The 1202 Alarm
 
-Everything that happened during the final twelve minutes of the Apollo 11 descent came down to one switch being in the wrong position.
+The usual version of this story is that an astronaut left a switch in the wrong place. That is not what happened. The switch was where the checklist said it should be.
 
 ## The Rendezvous Radar
 
-The lunar module carried two radar systems. The **landing radar** pointed down, measuring altitude and descent rate during landing. The **rendezvous radar** pointed up, designed to track the command module in orbit during docking — not during descent.
+The lunar module carried two radars. The **landing radar** pointed down and measured altitude and speed during the descent. The **rendezvous radar** tracked the command module in orbit, and was there in case the landing was called off.
 
-Before the powered descent began, the crew had been asked to set the rendezvous radar to a specific position for a contingency abort scenario. If the descent had to be aborted, the radar would immediately begin searching for Columbia. A sensible precaution. But no one switched it back off after the abort window closed.
+The rendezvous radar had a mode switch, and for the landing the crew followed the procedure and left it in a position where the computer was not in control of it. In that position, its antenna angles were referenced to one electrical supply while the computer's interface used another. Both ran at 800 hertz. An early document said they should be locked to the same frequency. It did not say they had to be locked in phase.
 
-With the rendezvous radar active and pointing at a target it could not find, it began generating **interrupt requests** at a steady rate, roughly every 20 milliseconds. Each interrupt required the EXEC to spawn a job to process the radar data. The data was useless. The interrupt load was not.
+They were not. The mismatch depended on the instant each supply was switched on. On Apollo 11 it landed badly, and the interface could not make sense of the angles. So it hunted, telling the computer "up one, down one" as fast as it could: up to 6,400 times a second on each of two angles.
 
-## The Overflow
+The problem had been noticed while testing another lunar module. It was written down, and it was never fixed.
 
-The EXEC's job table had 8 slots. Under normal descent operations, 5 or 6 were in use. The radar interrupts began filling the remaining slots. At 60,000 feet, the table was full. When a new job — a routine guidance calculation — arrived and found no available slot, the Executive had no safe recourse. It raised alarm **1202: EXECUTIVE OVERFLOW — NO CORE SETS**.
+## Stolen Time
 
-The alarm did not mean the computer had crashed. It meant the computer had detected it was overloaded and was about to do something about it.
+Those pulses did not create jobs, and they did not interrupt anything. They did something quieter. Each one made the hardware pause for a single 11.7-microsecond memory cycle to add or subtract one from a counter. The software never saw it happen.
+
+Added together, it came to **about 13% of the computer's time**.
+
+The landing program had been written with some room to spare: about 15% at first, 13% once the landing radar locked on. Then Aldrin called up VERB 16, NOUN 68 to check the radar, and that display took a few percent more. Ten percent of margin, thirteen percent stolen. There was now more work than time.
+
+SERVICER was the job that lost out. It was still running when the next two seconds began, so the next copy was requested while the old one held on to its core set. Then another. After a few cycles, a program asked for a core set and there were none left. The Executive raised alarm **1202: no core sets**.
+
+If it had been a VAC area that ran out, the code would have been 1201. Both meant the same thing: too much to do.
 
 <Alarm1202Simulator />
 
 ## BAILOUT
 
-Buried in the AGC's fixed memory was a routine called **BAILOUT**. When the Executive overflowed, BAILOUT executed a controlled selective restart. It did the following, in order:
+When the Executive ran out of room, it called a routine named **BAILOUT**, and BAILOUT triggered the restart that had been built for power failures:
 
-1. Cleared the job table entirely
-2. Reinitialised the Executive from scratch
-3. Restored the navigation and guidance state from protected memory
-4. Restarted only the flight-critical programs: navigation, guidance, engine control, and display
-5. Left the lower-priority programs — and crucially, the radar interrupt handlers — out of the new job table
+1. It cleared every job.
+2. It looked up which vital work had been under way, and at which waypoint.
+3. It started that work again, with only the newest copy of SERVICER.
+4. It left everything else behind, including the display Aldrin had just asked for.
 
-The computer was back to normal guidance within **1.5 seconds**. It had not forgotten where it was. It had not lost attitude. It had not stopped flying the spacecraft. It had simply shed the unnecessary work and continued with what mattered.
+It had not forgotten where it was. It had not lost attitude. The engine kept burning. The pile of half-finished jobs was gone, and so was the display that had tipped it over. In that phase of the descent, the problem fixed itself.
 
-The alarm would fire again. And again. BAILOUT would execute each time, and each time the computer would recover. Armstrong and Aldrin landed on the Moon with the 1202 alarm still occasionally flashing on the DSKY.
+Aldrin noticed. He called the display back up, another 1202 arrived, and he told Houston that it seemed to come up whenever that display was on. Mission Control offered to read the number to him instead.
+
+Then came the approach phase, where the computer also had to let the crew move the landing site. Now all of the work was essential, and a restart had nothing left to shed. A **1201** came at 3,000 feet. Two more **1202**s followed within 40 seconds, the last one at 770 feet.
+
+What ended it was Armstrong. The computer was steering them toward a large crater with a field of boulders around it, so he took over: first attitude control, then the semi-manual landing program, in which he steered and the computer managed the throttle. That took work off the machine. There were no more alarms, and two minutes and twenty seconds later they were down.
+
+Five alarms, five restarts, and the computer flew through all of them.
 
 ## The Call
 
-Back in Houston, the decision to continue fell to two people. **Steve Bales**, the 26-year-old guidance officer, had been drilling with his team for months on alarm scenarios. His backroom support was **Jack Garman**, 24 years old, who had personally compiled a list of every alarm code the AGC could generate and what each one meant. Garman's handwritten note, folded under his console, marked certain alarms as safe to continue even under load.
+In Houston, the decision belonged to **Steve Bales**, the 26-year-old guidance officer. Supporting him from a back room was **Jack Garman**, 24.
 
-1202 was on that list.
+They had been caught out before. In a simulation a few months earlier, a computer alarm of the same kind had come up, one that Garman had helped the trainers set up, and Bales had called off the landing when he did not need to. Flight director Gene Kranz [told him to write down every alarm that could possibly occur](https://www.collectspace.com/news/news-092016b-obituary-jack-garman-apollo11.html). Bales gave the job to Garman, who wrote the list out by hand and slid it under the glass on his console.
 
-Garman's call was decisive: *"GO. We're GO on that alarm."* Bales passed it up the chain. Kranz gave the GO. Eagle kept descending.
+So when 1202 came down, Garman could look at the list. The rule for this one was simple: if it does not keep happening, keep going. He told Bales, Bales told Kranz, and Charlie Duke told the crew before Kranz had said a word.
 
-It is worth pausing on this moment. The software had been designed by engineers at MIT who had anticipated exactly this failure mode. They had built BAILOUT. They had tested it. And then, when it fired for real — with two astronauts 60,000 feet above the Moon — the humans in the loop had to decide whether to trust the machine.
+It had been 27 seconds since the alarm.
 
-They did.
+It is worth pausing on this. Nobody writing the landing program was expecting a radar to steal its time. They had built a system that could lose its place and find it again, because they assumed that something, some day, would go wrong. And they had a list, because someone had already got it wrong once, in practice, when it did not matter.
 </Block>
 
 <Block>
 # Chapter 4: The People Who Wrote It
 
-The AGC software was not a modest undertaking. By the time of Apollo 11, the software team at MIT had written approximately **4,000 distinct programs** across the mission phases, totalling roughly 145,000 lines of assembly code. The team had found and fixed over 1,700 bugs before flight. They had run more simulation hours on the software than the astronauts had spent in the physical simulator.
+By 1968, [more than 400 people](https://news.mit.edu/2026/margaret-hamilton-computing-pioneer-dies-1007) were working on the Apollo software at MIT.
 
-Leading the effort was **Margaret Hamilton**, then 33 years old.
+The best known of them is **Margaret Hamilton**, who led the team responsible for the flight software. She was 32 on the day of the landing.
 
 ## Software Engineering as a Discipline
 
-Hamilton joined the MIT Instrumentation Laboratory in 1963, intending it as a temporary job before graduate school. She stayed for Apollo. By the time the program reached its peak, she was director of the Software Engineering Division — a title she had, in part, invented.
+Hamilton had written weather software at MIT and worked on an air defence system at Lincoln Laboratory before she joined the Instrumentation Laboratory in 1965, the first programmer hired for the Apollo project there. She went on to direct its Software Engineering Division.
 
-Before Hamilton's team, the word *software* was not taken seriously in engineering circles. Hardware was real. Software was something you wrote to make the hardware go. Hamilton pushed back. She argued, and demonstrated, that software required the same rigour, the same documentation, the same disciplined error-checking as any physical system. She coined the term **"software engineering"** deliberately, to demand that the discipline be treated as an engineering practice.
+At the time, software was not taken seriously as engineering. Hardware was real. Software was what you wrote to make the hardware go. Hamilton is widely credited with the term [**"software engineering"**](https://www.computerhistory.org/atchm/margaret-hamilton/), and she used it on purpose, to claim the same standing and the same rigour for the people writing code.
 
-One of her most important contributions was the concept of **priority displays** — a class of display programs that could interrupt lower-priority work to show the crew critical information immediately. The display of the 1202 alarm code on the DSKY was a priority display. Without it, Armstrong and Aldrin might not have known there was a problem at all.
+She also had a habit of asking what would happen if someone did the wrong thing. Her young daughter Lauren once crashed a simulation by starting the prelaunch program in the middle of a flight. Hamilton wanted protection against it, and was told that astronauts would never make that mistake. On Apollo 8, one did.
+
+Hamilton received the Presidential Medal of Freedom in 2016. She died on 30 September 2026, aged 90.
 
 ## The Rope Mothers
 
-The people who physically manufactured the core rope memory were known informally as the **Rope Mothers** — mostly women working in factories in Waltham, Massachusetts, hand-weaving wire through cores under magnification. Each core was about the size of a pinhead. A completed rope memory module looked like a woven textile. One mistake in the weaving meant a wrong bit, which meant a wrong instruction, which could mean mission failure.
+The memory itself was made by women at Raytheon's plant in Waltham, Massachusetts, many of them hired from [the local textile industry and the Waltham Watch Company](https://www.righto.com/2019/07/software-woven-into-wire-core-rope-and.html). Working in pairs, they passed a hollow needle carrying the wire back and forth through the cores, while a machine moved the frame so that the right hole was always in front of them. Half a mile of wire went into each module.
 
-The rope mothers checked their work obsessively. The final Apollo ROMs had an error rate close to zero.
+You will often read that these women were called the rope mothers. The name belonged to [the person at MIT responsible for getting a program right](https://airandspace.si.edu/stories/editorial/rope-mother-margaret-hamilton) before it was made into a rope. Hamilton was known by it. The weavers deserve credit under their own name: they built a memory that could not be corrupted by a power failure, and it is the reason the restarts worked. The program was still there every time, because it was made of wire.
 
 ## The Code Is Still There
 
-In 2016, a software engineer named Chris Garry uploaded the complete source code of the Apollo 11 AGC software to GitHub. Within hours, it was trending. The repository has since received thousands of stars from developers who opened the files expecting history and found something unexpected: readable, commented, sometimes humorous assembly code.
+The listing for Luminary 099, the program that landed *Eagle*, survived on paper. Volunteers at the [Virtual AGC project](https://www.ibiblio.org/apollo/) transcribed it from scans of a copy at the MIT Museum, and built a simulator that can run it.
 
-One file is titled `BURN_BABY_BURN--MASTER_IGNITION_ROUTINE.agc`. The routine names read like documentation — because Hamilton's team had insisted they be named clearly enough that anyone could understand the intent without a manual.
+In July 2016, a former NASA intern named Chris Garry drew attention to [a copy he had put on GitHub](https://github.com/chrislgarry/Apollo-11), and it spread everywhere. Developers opened the files expecting history and found something they recognised: comments, jokes, and worries.
 
-The code is a time capsule of engineering discipline under impossible constraints.
+One file is named `BURN_BABY_BURN--MASTER_IGNITION_ROUTINE.agc`, after the catchphrase of a Los Angeles radio DJ. Two lines of the landing equations are marked `TEMPORARY, I HOPE HOPE HOPE`. They flew to the Moon like that.
 </Block>
 
 <Block>
@@ -168,9 +194,24 @@ The code is a time capsule of engineering discipline under impossible constraint
 
 The Apollo Guidance Computer was not impressive despite its limitations. It was impressive *because of them*.
 
-Every design decision — the priority scheduler, the protected navigation state, the BAILOUT restart routine, the discipline of the programming team — was a direct consequence of operating at the absolute edge of what was physically possible. There was no room for inefficiency. There was no margin for sloppy design. The software had to be correct, and it had to be correct in ways that could survive the specific, foreseeable failure modes of its environment.
+The priority scheduler, the waypoints, the restart: each came from working at the edge of what was possible, with no room to be wasteful. But the lesson of 1202 is not that the engineers foresaw everything. They did not. The radar fault was known and left alone. The margin was thin. The alarm was news to the crew.
 
-That standard has not gone away. The AGC's influence runs through modern real-time operating systems, fault-tolerant avionics, and the culture of rigorous software testing. More fundamentally, the idea that software requires engineering — not just coding — began in a meaningful way with a team of people in Cambridge, Massachusetts, threading wire through magnetic cores and writing assembly code by hand.
+What saved the landing was a design that did not depend on everything going right. When there was too much to do, it dropped what it could and kept the rest. When it was not sure where it was, it knew where to look. And when the machine said something had gone wrong, there was a person with a list who knew what it meant.
 
-They did not have enough memory to be careless. It turns out that was the point.
+That standard has not gone away. Every system you build will meet a problem you did not think of. The question is what it does next.
+</Block>
+
+<Block>
+# Sources
+
+- Don Eyles, [Tales from the Lunar Module Guidance Computer](https://www.doneyles.com/LM/Tales.html). The fullest account of the alarms, by one of the people who wrote the landing software.
+- NASA, [Apollo 11 Lunar Surface Journal: The First Lunar Landing](https://www.nasa.gov/wp-content/uploads/static/history/alsj/a11/a11.landing.html). The annotated transcript. All times and quotes from the descent come from here.
+- Peter Adler, [Apollo 11 Program Alarms](https://www.nasa.gov/wp-content/uploads/static/history//alsj/a11/a11.1201-pa.html), on core sets, VAC areas and shared memory.
+- [Luminary 099 source code](https://github.com/chrislgarry/Apollo-11/tree/master/Luminary099) and the [Virtual AGC project](https://www.ibiblio.org/apollo/), for memory sizes, job names and display codes.
+- Ken Shirriff, [Software woven into wire: core rope and the Apollo Guidance Computer](https://www.righto.com/2019/07/software-woven-into-wire-core-rope-and.html).
+- collectSPACE, [obituary of Jack Garman](https://www.collectspace.com/news/news-092016b-obituary-jack-garman-apollo11.html).
+- MIT News, [obituary of Margaret Hamilton](https://news.mit.edu/2026/margaret-hamilton-computing-pioneer-dies-1007), and the Computer History Museum's [profile of her](https://www.computerhistory.org/atchm/margaret-hamilton/).
+- Smithsonian National Air and Space Museum, ["Rope Mother" Margaret Hamilton](https://airandspace.si.edu/stories/editorial/rope-mother-margaret-hamilton).
+
+*Corrected on 14 December 2026: the cause of the alarms, their timing and altitude, the Executive's job priorities, the DSKY displays, the memory map, and who the rope mothers were.*
 </Block>

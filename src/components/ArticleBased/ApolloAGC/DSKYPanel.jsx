@@ -2,91 +2,95 @@
 
 import { useState } from "react";
 
+// Register values come from the mission transcript and Don Eyles's account of the
+// landing. A row of dashes marks a value those sources do not give.
+const UNKNOWN = "------";
+
 const PHASES = [
   {
-    id: "pdi",
-    label: "Powered Descent",
-    time: "T−12:00",
-    altitude: "50,000 ft",
-    verb: "37",
+    id: "ignition",
+    label: "Ignition",
+    time: "102:33:05",
+    altitude: "49,971 ft",
+    verb: "06",
     noun: "63",
     prog: "63",
-    r1: "+50000",
-    r2: "-03100",
-    r3: "-00340",
+    r1: "+55597",
+    r2: "-00022",
+    r3: "+49971",
     progAlarm: false,
-    verbMeaning: "MAJOR MODE CHANGE",
-    nounMeaning: "MAJOR MODE NUMBER",
+    verbMeaning: "DISPLAY DECIMAL",
+    nounMeaning: "VELOCITY / ALTITUDE RATE / ALTITUDE",
     description:
-      "V37 N63 commands the computer to enter Program 63, the Powered Descent Initiation routine. The descent engine fires at full throttle. The crew confirms with PRO, and the burn begins.",
+      "The crew selected Program 63, the braking phase, with Verb 37 and confirmed the burn with PROCEED. At ignition the registers read 5,559.7 ft/s of velocity, 2.2 ft/s of descent and 49,971 ft of altitude. There is no decimal point on the panel: the crew had to know where it belonged.",
   },
   {
-    id: "braking",
-    label: "Braking Phase",
-    time: "T−8:26",
-    altitude: "28,000 ft",
+    id: "radar",
+    label: "Radar Check",
+    time: "102:38:21",
+    altitude: "about 33,500 ft",
     verb: "16",
     noun: "68",
     prog: "63",
-    r1: "+28000",
-    r2: "-02200",
-    r3: "-00185",
+    r1: UNKNOWN,
+    r2: UNKNOWN,
+    r3: "-02900",
     progAlarm: false,
-    verbMeaning: "MONITOR",
-    nounMeaning: "ALT / ALTRATE / VEL",
+    verbMeaning: "MONITOR DECIMAL",
+    nounMeaning: "RANGE TO SITE / TIME TO GO / DELTA-H",
     description:
-      "V16 N68 is the workhorse display of the descent. The AGC shows altitude in R1, descent rate in R2, and horizontal velocity in R3. It holds this display continuously so the crew can monitor the approach.",
+      "Aldrin asks for Noun 68 to see its third register, DELTA-H: the gap between the altitude the landing radar measures and the altitude the computer has worked out. It is about 2,900 ft, within the expected error. Keeping this display up to date costs the computer a little extra time.",
   },
   {
     id: "alarm",
     label: "1202 Alarm",
-    time: "T−7:23",
+    time: "102:38:26",
     altitude: "33,500 ft",
-    verb: "16",
-    noun: "68",
+    verb: "05",
+    noun: "09",
     prog: "63",
-    r1: "+33500",
-    r2: "-02145",
-    r3: "-00023",
+    r1: "01202",
+    r2: UNKNOWN,
+    r3: UNKNOWN,
     progAlarm: true,
-    verbMeaning: "MONITOR",
-    nounMeaning: "ALT / ALTRATE / VEL",
+    verbMeaning: "DISPLAY OCTAL",
+    nounMeaning: "ALARM CODES",
     description:
-      "The PROG light illuminates. The computer is still navigating, still showing V16 N68, but alarm 1202 has fired. BAILOUT has already restarted the EXEC. Armstrong says: \"Give us a reading on the 1202.\"",
+      "The PROG light comes on and the display drops back to Noun 63. The light says only that something is wrong, so Aldrin keys Verb 5 Noun 9 to ask for the code. By the time he reads 1202, the software has already restarted itself. Armstrong radios: \"Give us a reading on the 1202 Program Alarm.\"",
   },
   {
     id: "approach",
     label: "P64 Approach",
-    time: "T−4:08",
-    altitude: "7,200 ft",
-    verb: "16",
-    noun: "68",
+    time: "102:42:31",
+    altitude: "2,000 ft",
+    verb: "06",
+    noun: "64",
     prog: "64",
-    r1: "+07200",
-    r2: "-00815",
-    r3: "+00000",
+    r1: "-- 47",
+    r2: "-00500",
+    r3: "+02000",
     progAlarm: false,
-    verbMeaning: "MONITOR",
-    nounMeaning: "ALT / ALTRATE / VEL",
+    verbMeaning: "DISPLAY DECIMAL",
+    nounMeaning: "TIME LEFT, LPD ANGLE / ALTITUDE RATE / ALTITUDE",
     description:
-      "Program 64 takes over. The lunar module pitches forward so Armstrong can see the landing zone. He spots a boulder field and takes manual control of horizontal thrust to fly past it.",
+      "The lander has pitched forward so Armstrong can see ahead. The right half of the first register is an angle, 47 degrees here: he looks along that mark on his window to see where the computer is steering. It is taking them just short of a large, rocky crater.",
   },
   {
     id: "manual",
-    label: "Manual Control",
-    time: "T−0:40",
-    altitude: "250 ft",
-    verb: "16",
-    noun: "68",
+    label: "P66 Descent",
+    time: "102:43:46",
+    altitude: "300 ft",
+    verb: "06",
+    noun: "60",
     prog: "66",
-    r1: "+00250",
-    r2: "-00017",
-    r3: "-00004",
+    r1: "+00470",
+    r2: "-00035",
+    r3: "+00300",
     progAlarm: false,
-    verbMeaning: "MONITOR",
-    nounMeaning: "ALT / ALTRATE / VEL",
+    verbMeaning: "DISPLAY DECIMAL",
+    nounMeaning: "FORWARD VELOCITY / ALTITUDE RATE / ALTITUDE",
     description:
-      "Program 66 gives Armstrong full manual authority over attitude and horizontal velocity while the AGC manages throttle. The astronaut and the computer are now flying together.",
+      "Armstrong steers with the hand controller while the computer works the throttle to hold the descent rate he asks for. Aldrin reads the registers aloud: \"300 feet, down 3 1/2, 47 forward.\" The astronaut and the computer are flying together.",
   },
 ];
 
@@ -101,7 +105,7 @@ function DigitDisplay({ label, value, alarm }) {
   const padded = String(value).padStart(2, "0");
   return (
     <div className="flex flex-col items-center gap-1.5">
-      <span className="text-[8px] font-mono tracking-widest uppercase text-gray-500">
+      <span className="text-[8px] font-mono tracking-widest uppercase text-gray-400">
         {label}
       </span>
       <div className={`px-2 py-1.5 rounded min-w-[44px] text-center border ${
@@ -121,7 +125,7 @@ function DigitDisplay({ label, value, alarm }) {
 function RegisterRow({ label, value }) {
   return (
     <div className="flex items-center gap-2.5">
-      <span className="text-[9px] font-mono text-gray-600 w-4 flex-shrink-0">{label}</span>
+      <span className="text-[9px] font-mono text-gray-400 w-4 flex-shrink-0">{label}</span>
       <div className="flex-1 px-2.5 py-1.5 bg-gray-800 border border-gray-700 rounded">
         <span
           className="text-[13px] font-mono text-gray-200 tracking-[0.18em]"
@@ -141,7 +145,7 @@ export default function DSKYPanel() {
   return (
     <div className="my-10 rounded-xl border border-gray-200 dark:border-gray-700 overflow-hidden bg-white dark:bg-gray-900">
       <div className="px-5 py-4 border-b border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800/60">
-        <p className="text-[10px] font-mono tracking-widest uppercase text-gray-400 dark:text-gray-500 mb-0.5">
+        <p className="text-[10px] font-mono tracking-widest uppercase text-gray-500 dark:text-gray-400 mb-0.5">
           Apollo 11 · July 20, 1969 · Interactive
         </p>
         <p className="text-sm font-medium text-gray-800 dark:text-gray-200">
@@ -162,7 +166,7 @@ export default function DSKYPanel() {
                     active ? "bg-gray-300" : "bg-gray-700 border border-gray-600"
                   }`} />
                   <span className={`text-[7px] font-mono tracking-widest uppercase leading-tight transition-colors duration-500 ${
-                    active ? "text-gray-300" : "text-gray-600"
+                    active ? "text-white" : "text-gray-400"
                   }`}>
                     {light}
                   </span>
@@ -185,7 +189,7 @@ export default function DSKYPanel() {
             <RegisterRow label="R3" value={phase.r3} />
           </div>
 
-          <p className="text-[7px] font-mono text-gray-700 text-center mt-4 tracking-widest uppercase">
+          <p className="text-[7px] font-mono text-gray-400 text-center mt-4 tracking-widest uppercase">
             VERB · NOUN · ENTR · CLR · RSET
           </p>
         </div>
@@ -193,9 +197,9 @@ export default function DSKYPanel() {
         {/* Info panel */}
         <div className="space-y-5">
           <div className="flex items-center gap-3">
-            <span className="text-[10px] font-mono text-gray-400 dark:text-gray-500">{phase.time}</span>
+            <span className="text-[10px] font-mono text-gray-500 dark:text-gray-400">{phase.time}</span>
             <span className="text-gray-300 dark:text-gray-600 text-[10px]">·</span>
-            <span className="text-[10px] font-mono text-gray-400 dark:text-gray-500">{phase.altitude} AGL</span>
+            <span className="text-[10px] font-mono text-gray-500 dark:text-gray-400">{phase.altitude}</span>
             {phase.progAlarm && (
               <>
                 <span className="text-gray-300 dark:text-gray-600 text-[10px]">·</span>
@@ -212,7 +216,7 @@ export default function DSKYPanel() {
           </div>
 
           <div>
-            <p className="text-[10px] font-mono tracking-widest uppercase text-gray-400 dark:text-gray-500 mb-2">
+            <p className="text-[10px] font-mono tracking-widest uppercase text-gray-500 dark:text-gray-400 mb-2">
               Decoding the display
             </p>
             <div className="space-y-1.5">
@@ -227,8 +231,12 @@ export default function DSKYPanel() {
             </div>
           </div>
 
+          <p className="text-[11px] text-gray-500 dark:text-gray-400 leading-relaxed">
+            Times are mission elapsed time. Dashes mark values the sources do not record.
+          </p>
+
           <div>
-            <p className="text-[10px] font-mono tracking-widest uppercase text-gray-400 dark:text-gray-500 mb-2">
+            <p className="text-[10px] font-mono tracking-widest uppercase text-gray-500 dark:text-gray-400 mb-2">
               Mission phase
             </p>
             <div className="flex flex-wrap gap-2">

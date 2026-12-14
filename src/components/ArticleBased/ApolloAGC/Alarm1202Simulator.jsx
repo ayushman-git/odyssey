@@ -2,146 +2,135 @@
 
 import { useState } from "react";
 
-// Job accent shades — all within the gray/neutral family
-const JOB_SHADES = {
-  nav:    { border: "border-l-gray-800 dark:border-l-gray-300",   text: "text-gray-800 dark:text-gray-200" },
-  guide:  { border: "border-l-gray-700 dark:border-l-gray-400",   text: "text-gray-700 dark:text-gray-300" },
-  thrust: { border: "border-l-gray-600 dark:border-l-gray-400",   text: "text-gray-600 dark:text-gray-400" },
-  dsky:   { border: "border-l-gray-500 dark:border-l-gray-500",   text: "text-gray-600 dark:text-gray-400" },
-  crew:   { border: "border-l-gray-400 dark:border-l-gray-600",   text: "text-gray-500 dark:text-gray-400" },
-  r1:     { border: "border-l-gray-400 dark:border-l-gray-600",   text: "text-gray-500 dark:text-gray-500" },
-  r2:     { border: "border-l-gray-400 dark:border-l-gray-600",   text: "text-gray-500 dark:text-gray-500" },
-  r3:     { border: "border-l-gray-400 dark:border-l-gray-600",   text: "text-gray-500 dark:text-gray-500" },
-};
+// How the slots filled is a simplified reconstruction. The margins, the cause and the
+// order of events follow Don Eyles's "Tales from the Lunar Module Guidance Computer";
+// job names and priorities come from the Luminary 099 source code.
+const STOLEN = 13;
+
+// Jobs in the slots. `vac: true` means the job also holds one of the five VAC areas.
+const servicer = { name: "SERVICER", priority: 20, vac: true, note: "Navigation, guidance, throttle, displays" };
+const stuck = { name: "SERVICER", priority: 20, vac: true, stale: true, note: "Unfinished, still holding its slot" };
+const landingRadar = { name: "LRHJOB", priority: 32, note: "Read altitude from the landing radar" };
+const autopilot = { name: "1/ACCS", priority: 27, note: "Update the autopilot's acceleration estimate" };
+const monitor = { name: "MONDO", priority: 30, note: "Refresh the Verb 16 Noun 68 display" };
 
 const STAGES = [
   {
-    id: "normal",
-    step: 1,
-    title: "Normal Descent",
-    subtitle: "60,000 ft above the Moon — T minus 8 minutes to landing",
+    id: "planned",
+    title: "The Landing as Planned",
+    subtitle: "Every two seconds, one big job",
     description:
-      "The EXEC is managing 5 concurrent jobs. Everything is nominal. The computer cycles through its job table roughly 40 times per second, executing each program in priority order.",
-    jobs: [
-      { id: "nav",    name: "NAVIGATION",   priority: 1, note: "Position + velocity — 25Hz update" },
-      { id: "guide",  name: "GUIDANCE",     priority: 2, note: "P63 Braking — descent trajectory" },
-      { id: "thrust", name: "THRUST VEC",   priority: 3, note: "Engine gimbal + throttle" },
-      { id: "dsky",   name: "DSKY DISPLAY", priority: 4, note: "Crew readout — altitude, velocity" },
-      { id: "crew",   name: "CREW MONITOR", priority: 5, note: "System health checks" },
-    ],
+      "Every two seconds the computer reads its accelerometers and requests a large job called SERVICER, which works out position, guidance, throttle and displays. It finishes with time to spare, gives its slot back, and the cycle repeats. Short, higher-priority jobs cut in as needed.",
+    jobs: [servicer, autopilot],
     droppedJobs: [],
-    cpuLoad: 72,
+    work: 85,
+    stolen: 0,
     alarmCode: null,
-    slotsUsed: 5,
   },
   {
-    id: "radar",
-    step: 2,
-    title: "Rendezvous Radar Left On",
-    subtitle: "A switch that should have been OFF is ON",
+    id: "stolen",
+    title: "The Radar Starts Stealing Time",
+    subtitle: "102:33 to 102:38 · the early descent",
     description:
-      "The rendezvous radar, used for docking not landing, was inadvertently left active. It fires interrupt requests continuously, stealing ~13% of the CPU every second. The EXEC begins spawning radar handler jobs to process these interrupts.",
-    jobs: [
-      { id: "nav",    name: "NAVIGATION",   priority: 1, note: "Position + velocity — 25Hz update" },
-      { id: "guide",  name: "GUIDANCE",     priority: 2, note: "P63 Braking — descent trajectory" },
-      { id: "thrust", name: "THRUST VEC",   priority: 3, note: "Engine gimbal + throttle" },
-      { id: "dsky",   name: "DSKY DISPLAY", priority: 4, note: "Crew readout — altitude, velocity" },
-      { id: "crew",   name: "CREW MONITOR", priority: 5, note: "System health checks" },
-      { id: "r1",     name: "RADAR IRQ",    priority: 7, note: "Rendezvous radar interrupt — not needed!", spurious: true },
-      { id: "r2",     name: "RADAR IRQ",    priority: 7, note: "Rendezvous radar interrupt — not needed!", spurious: true },
-    ],
+      "On the real flight the rendezvous radar's mode switch is in SLEW or AUTO. An electrical mismatch makes the computer's two antenna-angle counters tick up and down almost constantly, thousands of times a second. Each tick costs one memory cycle. No job is created and no slot is filled: about 13% of the computer's time just disappears. It still fits.",
+    jobs: [servicer, autopilot],
     droppedJobs: [],
-    cpuLoad: 88,
+    work: 85,
+    stolen: STOLEN,
     alarmCode: null,
-    slotsUsed: 7,
+  },
+  {
+    id: "overload",
+    title: "More Work Than Time",
+    subtitle: "102:38:21 · about 33,500 ft",
+    description:
+      "The landing radar locks on, which adds work. Then Aldrin calls up Verb 16 Noun 68 to check it, which adds a little more. The total passes 100%. SERVICER has the lowest priority, so it is the job that fails to finish in two seconds. The next SERVICER is requested anyway and takes another slot while the old one waits.",
+    jobs: [servicer, stuck, stuck, landingRadar, monitor],
+    droppedJobs: [],
+    work: 90,
+    stolen: STOLEN,
+    alarmCode: null,
   },
   {
     id: "overflow",
-    step: 3,
-    title: "Executive Overflow",
-    subtitle: "All 8 job slots full — a new job cannot be scheduled",
+    title: "No Core Sets",
+    subtitle: "102:38:26 · alarm 1202",
     description:
-      "The EXEC's job table has exactly 8 slots. All are occupied. A new job arrives and finds no room. The Executive has no safe way to proceed. It raises alarm code 1202.",
-    jobs: [
-      { id: "nav",    name: "NAVIGATION",   priority: 1, note: "Position + velocity — 25Hz update" },
-      { id: "guide",  name: "GUIDANCE",     priority: 2, note: "P63 Braking — descent trajectory" },
-      { id: "thrust", name: "THRUST VEC",   priority: 3, note: "Engine gimbal + throttle" },
-      { id: "dsky",   name: "DSKY DISPLAY", priority: 4, note: "Crew readout — altitude, velocity" },
-      { id: "crew",   name: "CREW MONITOR", priority: 5, note: "System health checks" },
-      { id: "r1",     name: "RADAR IRQ",    priority: 7, note: "Rendezvous radar interrupt — not needed!", spurious: true },
-      { id: "r2",     name: "RADAR IRQ",    priority: 7, note: "Rendezvous radar interrupt — not needed!", spurious: true },
-      { id: "r3",     name: "RADAR IRQ",    priority: 7, note: "Cannot be scheduled — no slot available", spurious: true, overflow: true },
-    ],
+      "Unfinished copies of SERVICER pile up until all eight slots are taken. The next job request cannot be met, so the Executive raises 1202. Had the request been for a job that also needed one of the five VAC areas, the code would have been 1201. Both mean the same thing: there is no room for another job.",
+    jobs: [servicer, stuck, stuck, stuck, stuck, landingRadar, autopilot, monitor],
     droppedJobs: [],
-    cpuLoad: 100,
+    work: 90,
+    stolen: STOLEN,
     alarmCode: "1202",
-    slotsUsed: 8,
   },
   {
-    id: "bailout",
-    step: 4,
-    title: "BAILOUT Executes",
-    subtitle: "Controlled restart — critical programs preserved",
+    id: "restart",
+    title: "Software Restart",
+    subtitle: "Keep what matters, drop the rest",
     description:
-      "The BAILOUT routine performs a selective restart. It clears all low-priority jobs, including every radar interrupt handler, and reinitializes the EXEC from scratch, but crucially restores navigation and guidance state from protected memory. The computer does not forget where it is.",
-    jobs: [
-      { id: "nav",    name: "NAVIGATION",   priority: 1, note: "KEPT — navigation state preserved from protected memory" },
-      { id: "guide",  name: "GUIDANCE",     priority: 2, note: "KEPT — trajectory program restarted" },
-      { id: "thrust", name: "THRUST VEC",   priority: 3, note: "KEPT — engine still controlled" },
-      { id: "dsky",   name: "DSKY DISPLAY", priority: 4, note: "KEPT — alarm code shown to crew" },
-    ],
+      "The Executive calls BAILOUT. The job slots are wiped and only restart-protected work is rebuilt, from its last saved waypoint. One SERVICER returns: the newest. The stale copies are gone, and so is the Noun 68 display, which was never marked as vital. That is enough to fit again. When Aldrin calls the display back up, a second 1202 follows.",
+    jobs: [servicer],
     droppedJobs: [
-      { name: "CREW MONITOR", reason: "Low priority — dropped to free slot" },
-      { name: "RADAR IRQ ×3", reason: "Dropped — radar handler cleared entirely" },
+      { name: "SERVICER ×4", reason: "Only the most recent copy is restarted" },
+      { name: "MONDO", reason: "Not restart-protected, so the display falls back to Noun 63" },
     ],
-    cpuLoad: 65,
+    work: 87,
+    stolen: STOLEN,
     alarmCode: "1202",
-    slotsUsed: 4,
   },
   {
-    id: "recovery",
-    step: 5,
-    title: "GO for Landing",
-    subtitle: "Recovery in under 2 seconds — mission continues",
+    id: "approach",
+    title: "Three More in 40 Seconds",
+    subtitle: "102:42:17 onwards · 3,000 ft down to 770 ft",
     description:
-      "The computer resumes normal guidance within 1.5 seconds of the restart. Flight controller Jack Garman tells Steve Bales: \"GO. We're GO.\" The radar keeps firing interrupts, but BAILOUT keeps executing fast enough that guidance is never lost.",
-    jobs: [
-      { id: "nav",    name: "NAVIGATION",   priority: 1, note: "Position + velocity — resumed" },
-      { id: "guide",  name: "GUIDANCE",     priority: 2, note: "P64 Approach — switched automatically" },
-      { id: "thrust", name: "THRUST VEC",   priority: 3, note: "Engine gimbal + throttle" },
-      { id: "dsky",   name: "DSKY DISPLAY", priority: 4, note: "Crew readout restored" },
-      { id: "crew",   name: "CREW MONITOR", priority: 5, note: "Health checks restored" },
-    ],
+      "Program 64 lets the crew move the landing site, which is extra work and all of it essential. Now a restart clears the slots but cannot lighten the load, so the alarms keep coming: 1201, 1202, 1202. Then Armstrong switches the autopilot to attitude hold and takes over in Program 66. Both lighten the load, and there are no more alarms in the last two and a half minutes to touchdown.",
+    jobs: [servicer, stuck, stuck, stuck, stuck, landingRadar, autopilot],
     droppedJobs: [],
-    cpuLoad: 72,
-    alarmCode: null,
-    slotsUsed: 5,
+    work: 91,
+    stolen: STOLEN,
+    alarmCode: "1201",
   },
 ];
 
-function CpuBar({ load }) {
-  const barClass =
-    load >= 100 ? "bg-gray-800 dark:bg-gray-200"
-    : load >= 85  ? "bg-gray-600 dark:bg-gray-400"
-    :               "bg-gray-400 dark:bg-gray-600";
+function TimeBar({ work, stolen }) {
+  const total = work + stolen;
+  const over = total > 100;
+  // The track is 110 units wide so an overload can run past the 100% mark.
+  const pct = (n) => `${(n / 110) * 100}%`;
 
   return (
     <div>
-      <div className="flex items-center justify-between mb-1.5">
-        <span className="text-[10px] font-mono tracking-widest uppercase text-gray-400 dark:text-gray-500">
-          CPU Load
+      <div className="flex items-center justify-between mb-1.5 gap-3">
+        <span className="text-[10px] font-mono tracking-widest uppercase text-gray-500 dark:text-gray-400">
+          Time needed per 2 seconds
         </span>
         <span className={`text-[11px] font-mono font-medium ${
-          load >= 100 ? "text-gray-900 dark:text-gray-100" : "text-gray-400 dark:text-gray-500"
+          over ? "text-gray-900 dark:text-gray-100" : "text-gray-500 dark:text-gray-400"
         }`}>
-          {load}%
+          about {total}%
         </span>
       </div>
-      <div className="h-2.5 bg-gray-100 dark:bg-gray-800 rounded-full overflow-hidden">
+      <div className="relative h-3 bg-gray-100 dark:bg-gray-800 rounded-full overflow-hidden flex">
         <div
-          className={`h-full rounded-full transition-all duration-500 ${barClass}`}
-          style={{ width: `${load}%` }}
+          className="h-full transition-all duration-500 bg-gray-400 dark:bg-gray-500"
+          style={{ width: pct(work) }}
         />
+        <div
+          className="h-full transition-all duration-500 bg-gray-800 dark:bg-gray-200"
+          style={{ width: pct(stolen) }}
+        />
+        <div className="absolute inset-y-0 w-px bg-red-600 dark:bg-red-400" style={{ left: pct(100) }} />
+      </div>
+      <div className="flex flex-wrap gap-x-4 gap-y-1 mt-2 text-[10px] font-mono text-gray-500 dark:text-gray-400">
+        <span className="flex items-center gap-1.5">
+          <span className="w-2 h-2 rounded-sm bg-gray-400 dark:bg-gray-500" /> Useful work {work}%
+        </span>
+        <span className="flex items-center gap-1.5">
+          <span className="w-2 h-2 rounded-sm bg-gray-800 dark:bg-gray-200" /> Stolen by radar counters {stolen}%
+        </span>
+        <span className="flex items-center gap-1.5">
+          <span className="w-px h-2.5 bg-red-600 dark:bg-red-400" /> All the time there is
+        </span>
       </div>
     </div>
   );
@@ -151,45 +140,41 @@ function JobSlot({ job, index }) {
   if (!job) {
     return (
       <div className="flex items-center gap-2.5 px-3 py-2 rounded border border-dashed border-gray-200 dark:border-gray-700">
-        <span className="text-[10px] font-mono text-gray-300 dark:text-gray-600 w-3 text-center">{index + 1}</span>
-        <span className="text-[11px] font-mono text-gray-300 dark:text-gray-600 italic">empty</span>
+        <span className="text-[10px] font-mono text-gray-500 dark:text-gray-400 w-3 text-center">{index + 1}</span>
+        <span className="text-[11px] font-mono text-gray-500 dark:text-gray-400 italic">free</span>
       </div>
     );
   }
 
-  const shade = JOB_SHADES[job.id] || JOB_SHADES.crew;
-
   return (
     <div
-      className={`flex items-start gap-2.5 px-3 py-2 rounded border transition-all duration-300 ${
-        job.overflow
-          ? "animate-pulse border-gray-500 bg-gray-100 dark:border-gray-500 dark:bg-gray-800/60"
-          : `border-gray-200 dark:border-gray-700/80 border-l-2 ${shade.border}`
+      className={`flex items-start gap-2.5 px-3 py-2 rounded border border-l-2 transition-all duration-300 ${
+        job.stale
+          ? "border-gray-400 bg-gray-100 dark:border-gray-600 dark:bg-gray-800/60"
+          : "border-gray-200 border-l-gray-800 dark:border-gray-700 dark:border-l-gray-300"
       }`}
     >
-      <span className="text-[10px] font-mono text-gray-400 dark:text-gray-500 w-3 text-center flex-shrink-0 mt-0.5">
+      <span className="text-[10px] font-mono text-gray-500 dark:text-gray-400 w-3 text-center flex-shrink-0 mt-0.5">
         {index + 1}
       </span>
       <div className="min-w-0 flex-1">
-        <div className="flex items-center gap-2 mb-0.5">
-          <span className={`text-[11px] font-mono font-medium ${
-            job.overflow ? "text-gray-700 dark:text-gray-300" : shade.text
-          }`}>
+        <div className="flex flex-wrap items-center gap-2 mb-0.5">
+          <span className="text-[11px] font-mono font-medium text-gray-800 dark:text-gray-200">
             {job.name}
           </span>
-          <span className="text-[10px] font-mono text-gray-400 dark:text-gray-500">P{job.priority}</span>
-          {job.spurious && !job.overflow && (
-            <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-gray-100 dark:bg-gray-800 text-gray-500 dark:text-gray-400">
-              spurious
+          <span className="text-[10px] font-mono text-gray-500 dark:text-gray-400">priority {job.priority}</span>
+          {job.vac && (
+            <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-300">
+              + VAC area
             </span>
           )}
-          {job.overflow && (
-            <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-gray-200 dark:bg-gray-700 text-gray-600 dark:text-gray-300">
-              NO SLOT
+          {job.stale && (
+            <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-200">
+              stuck
             </span>
           )}
         </div>
-        <p className="text-[10px] font-mono text-gray-400 dark:text-gray-500 leading-relaxed truncate">
+        <p className="text-[10px] font-mono text-gray-500 dark:text-gray-400 leading-relaxed">
           {job.note}
         </p>
       </div>
@@ -201,6 +186,7 @@ export default function Alarm1202Simulator() {
   const [step, setStep] = useState(0);
   const stage = STAGES[step];
 
+  const slotsUsed = stage.jobs.length;
   const slots = Array.from({ length: 8 }, (_, i) => stage.jobs[i] || null);
 
   return (
@@ -209,8 +195,8 @@ export default function Alarm1202Simulator() {
       <div className="px-5 py-4 border-b border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800/60">
         <div className="flex items-center justify-between gap-3">
           <div>
-            <p className="text-[10px] tracking-widest uppercase text-gray-400 dark:text-gray-500 mb-0.5">
-              Apollo 11 · July 20, 1969 · Simulation
+            <p className="text-[10px] tracking-widest uppercase text-gray-500 dark:text-gray-400 mb-0.5">
+              Apollo 11 · July 20, 1969 · Illustration
             </p>
             <p className="text-sm font-medium text-gray-800 dark:text-gray-200">
               The 1202 Program Alarm
@@ -233,10 +219,11 @@ export default function Alarm1202Simulator() {
           <button
             key={s.id}
             onClick={() => setStep(i)}
+            aria-label={`Step ${i + 1}: ${s.title}`}
             className={`flex-1 py-2.5 text-[10px] tracking-widest uppercase transition-colors ${
               i === step
                 ? "bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100 border-b-2 border-gray-900 dark:border-gray-100"
-                : "bg-gray-50 dark:bg-gray-800/40 text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-400"
+                : "bg-gray-50 dark:bg-gray-800/40 text-gray-500 dark:text-gray-400 hover:text-gray-600 dark:hover:text-gray-400"
             }`}
           >
             {i + 1}
@@ -248,23 +235,23 @@ export default function Alarm1202Simulator() {
         {/* Stage info */}
         <div>
           <p className="text-xs text-gray-800 dark:text-gray-200 font-medium mb-0.5">{stage.title}</p>
-          <p className="text-[11px] text-gray-400 dark:text-gray-500 mb-3">{stage.subtitle}</p>
+          <p className="text-[11px] text-gray-500 dark:text-gray-400 mb-3">{stage.subtitle}</p>
           <p className="text-[13px] text-gray-600 dark:text-gray-400 leading-relaxed">{stage.description}</p>
         </div>
 
-        <CpuBar load={stage.cpuLoad} />
+        <TimeBar work={stage.work} stolen={stage.stolen} />
 
-        {/* EXEC Job Table */}
+        {/* Core sets */}
         <div>
           <div className="flex items-center justify-between mb-2">
-            <p className="text-[10px] tracking-widest uppercase text-gray-400 dark:text-gray-500">
-              EXEC Job Table
+            <p className="text-[10px] tracking-widest uppercase text-gray-500 dark:text-gray-400">
+              Executive core sets
             </p>
-            <p className="text-[10px] text-gray-400 dark:text-gray-500">
-              <span className={stage.slotsUsed === 8 ? "text-gray-900 dark:text-gray-100 font-medium" : "text-gray-700 dark:text-gray-300"}>
-                {stage.slotsUsed}
+            <p className="text-[10px] text-gray-500 dark:text-gray-400">
+              <span className={slotsUsed === 8 ? "text-gray-900 dark:text-gray-100 font-medium" : "text-gray-700 dark:text-gray-300"}>
+                {slotsUsed}
               </span>
-              {" / 8 slots used"}
+              {" / 8 in use"}
             </p>
           </div>
           <div className="space-y-1.5">
@@ -277,22 +264,26 @@ export default function Alarm1202Simulator() {
         {/* Dropped jobs */}
         {stage.droppedJobs.length > 0 && (
           <div>
-            <p className="text-[10px] tracking-widest uppercase text-gray-400 dark:text-gray-500 mb-2">
-              Dropped by BAILOUT
+            <p className="text-[10px] tracking-widest uppercase text-gray-500 dark:text-gray-400 mb-2">
+              Dropped by the restart
             </p>
             <div className="space-y-1.5">
               {stage.droppedJobs.map((d, i) => (
-                <div key={i} className="flex items-start gap-2.5 px-3 py-2 rounded border border-dashed border-gray-200 dark:border-gray-700 opacity-50">
-                  <span className="text-gray-400 text-xs mt-0.5">✕</span>
+                <div key={i} className="flex items-start gap-2.5 px-3 py-2 rounded border border-dashed border-gray-200 dark:border-gray-700">
+                  <span className="text-gray-500 dark:text-gray-400 text-xs mt-0.5">✕</span>
                   <div>
                     <p className="text-[11px] text-gray-500 dark:text-gray-400 line-through">{d.name}</p>
-                    <p className="text-[10px] text-gray-400 dark:text-gray-500">{d.reason}</p>
+                    <p className="text-[10px] text-gray-500 dark:text-gray-400">{d.reason}</p>
                   </div>
                 </div>
               ))}
             </div>
           </div>
         )}
+
+        <p className="text-[11px] text-gray-500 dark:text-gray-400 leading-relaxed">
+          Percentages are rounded from Don Eyles&apos;s account. Which job sat in which slot is illustrative.
+        </p>
 
         {/* Navigation */}
         <div className="flex items-center justify-between pt-1">
@@ -306,7 +297,7 @@ export default function Alarm1202Simulator() {
             </svg>
             Prev
           </button>
-          <span className="text-[10px] text-gray-400 dark:text-gray-500 tracking-widest uppercase">
+          <span className="text-[10px] text-gray-500 dark:text-gray-400 tracking-widest uppercase">
             Step {step + 1} / {STAGES.length}
           </span>
           <button

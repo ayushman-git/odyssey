@@ -4,60 +4,71 @@ import { useState } from "react";
 
 const TOTAL_ERASABLE = 2048;
 
+// Sizes are counted from ERASABLE_ASSIGNMENTS.agc in Luminary 099, the program that
+// flew on Apollo 11: https://github.com/chrislgarry/Apollo-11/tree/master/Luminary099
 const memorySegments = [
   {
-    id: "exec",
-    label: "EXEC Tables",
-    words: 180,
-    usage: "OS Kernel",
-    barClass: "bg-gray-800 dark:bg-gray-300",
+    id: "registers",
+    label: "Registers & Counters",
+    words: 49,
+    usage: "Hardware",
+    barClass: "bg-gray-900 dark:bg-gray-200",
     description:
-      "The Executive's job table and core sets. Tracks up to 8 concurrent jobs, each entry storing the job's priority level, program counter, and register state. During the 1202 alarm, every one of these 8 slots was occupied, causing the overflow that triggered BAILOUT.",
+      "The first 49 addresses are the processor's own registers, its clocks and the counters wired to the spacecraft. Two of them, CDUT and CDUS, held the rendezvous radar's antenna angles. Every pulse into a counter cost the computer one memory cycle, which is how the radar stole time during the landing.",
   },
   {
-    id: "nav",
-    label: "Navigation State",
-    words: 420,
-    usage: "Navigation",
-    barClass: "bg-gray-700 dark:bg-gray-400",
+    id: "coresets",
+    label: "Core Sets",
+    words: 96,
+    usage: "Executive",
+    barClass: "bg-gray-700 dark:bg-gray-300",
     description:
-      "Current position, velocity, and attitude vectors in three axes. Updated 25 times per second by the Inertial Measurement Unit. This was the most flight-critical data. The BAILOUT routine was specifically designed to preserve navigation state above all else.",
+      "Eight sets of 12 words. Every job needed one for as long as it existed, to hold its priority, its place in the program and its working registers. When a job was requested and all eight were taken, the Executive raised alarm 1202.",
   },
   {
-    id: "imu",
-    label: "IMU & Sensor Data",
+    id: "vac",
+    label: "VAC Areas",
     words: 220,
-    usage: "Sensors",
-    barClass: "bg-gray-600 dark:bg-gray-500",
+    usage: "Executive",
+    barClass: "bg-gray-600 dark:bg-gray-400",
     description:
-      "Raw accelerometer and gyroscope readings from the Inertial Measurement Unit, plus RCS thruster data. Used by the navigation routines to integrate position changes since the last update cycle.",
+      "Five areas of 44 words, one to mark the area as in use and 43 for intermediate results. Jobs that did vector and matrix maths needed one of these as well as a core set. Running out of them raised alarm 1201.",
+  },
+  {
+    id: "restart",
+    label: "Task & Restart Tables",
+    words: 64,
+    usage: "Executive",
+    barClass: "bg-gray-500 dark:bg-gray-500",
+    description:
+      "The Waitlist, which held tasks due to run at a set time, and the phase tables that recorded how far each vital computation had got. After a restart, the phase tables told the computer where to pick up again.",
   },
   {
     id: "dsky",
     label: "DSKY Interface",
-    words: 128,
+    words: 63,
     usage: "Display / Input",
-    barClass: "bg-gray-500 dark:bg-gray-500",
-    description:
-      "Buffers for the Display & Keyboard unit (DSKY), the crew's only interface to the computer. Stores the current display readout and queued keypresses. The 1202 alarm code was output to this buffer, flashing on the panel to alert Armstrong and Aldrin.",
-  },
-  {
-    id: "guidance",
-    label: "Guidance Programs",
-    words: 580,
-    usage: "Guidance",
     barClass: "bg-gray-400 dark:bg-gray-600",
     description:
-      "Working memory for the active guidance program. During lunar descent, Program 63 (Braking) and Program 64 (Approach) used this space to store target landing coordinates, thrust calculations, and throttle commands sent to the engine.",
+      "Working storage for the display and keyboard, including a copy of what each digit on the panel should show. The program that drove it was called Pinball.",
   },
   {
-    id: "misc",
-    label: "Scratch / Misc",
-    words: 520,
-    usage: "General",
+    id: "nav",
+    label: "Navigation State",
+    words: 224,
+    usage: "Navigation",
+    barClass: "bg-gray-500 dark:bg-gray-400",
+    description:
+      "Position and velocity for both spacecraft, the REFSMMAT matrix that tied the gyro platform to the stars, and the 162-word W-matrix, which tracked how uncertain the navigation was.",
+  },
+  {
+    id: "shared",
+    label: "Everything Else",
+    words: 1332,
+    usage: "Mostly shared",
     barClass: "bg-gray-300 dark:bg-gray-700",
     description:
-      "Temporary variables for arithmetic, interpretive routine stacks, error flag registers, and mode bits. Also includes the erasable rope shadow, a small writable mirror of fixed-memory constants that routines could modify at runtime.",
+      "Guidance targets, autopilot variables, radar readings, alignment data and scratch space. There was not enough room for every program to have its own, so addresses were reused by programs that never ran together. Peter Adler, who worked on the code, recalled some locations being shared seven ways.",
   },
 ];
 
@@ -74,7 +85,7 @@ export default function AGCMemoryMap() {
       <div className="px-5 py-4 border-b border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800/60">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
-            <p className="text-[10px] font-mono tracking-widest uppercase text-gray-400 dark:text-gray-500 mb-0.5">
+            <p className="text-[10px] font-mono tracking-widest uppercase text-gray-500 dark:text-gray-400 mb-0.5">
               Apollo Guidance Computer — Block II
             </p>
             <p className="text-sm font-medium text-gray-800 dark:text-gray-200">
@@ -85,12 +96,12 @@ export default function AGCMemoryMap() {
             <div>
               <p className="text-[10px] text-gray-400 uppercase tracking-widest">ROM</p>
               <p className="text-sm text-gray-700 dark:text-gray-300">36,864 words</p>
-              <p className="text-[10px] text-gray-400 dark:text-gray-500">approx. 72 KB</p>
+              <p className="text-[10px] text-gray-500 dark:text-gray-400">approx. 72 KB</p>
             </div>
             <div>
               <p className="text-[10px] text-gray-400 uppercase tracking-widest">RAM</p>
               <p className="text-sm text-gray-700 dark:text-gray-300">2,048 words</p>
-              <p className="text-[10px] text-gray-400 dark:text-gray-500">approx. 4 KB</p>
+              <p className="text-[10px] text-gray-500 dark:text-gray-400">approx. 4 KB</p>
             </div>
           </div>
         </div>
@@ -99,7 +110,7 @@ export default function AGCMemoryMap() {
       <div className="p-5 space-y-6">
         {/* ROM vs RAM proportion bar */}
         <div>
-          <p className="text-[10px] font-mono tracking-widest uppercase text-gray-400 dark:text-gray-500 mb-2">
+          <p className="text-[10px] font-mono tracking-widest uppercase text-gray-500 dark:text-gray-400 mb-2">
             Total memory (proportional)
           </p>
           <div className="flex h-7 rounded overflow-hidden text-[10px] font-mono">
@@ -116,18 +127,18 @@ export default function AGCMemoryMap() {
               RAM
             </div>
           </div>
-          <p className="text-[10px] font-mono text-gray-400 dark:text-gray-500 mt-1.5">
+          <p className="text-[10px] font-mono text-gray-500 dark:text-gray-400 mt-1.5">
             Software was literally{" "}
             <span className="italic">woven into wire</span> in the ROM — copper
-            threads looped through magnetic cores by hand. Each bit took ~8
-            hours of factory labor.
+            threads passed through or around magnetic cores by hand. Each module
+            took about eight weeks to make.
           </p>
         </div>
 
         {/* Erasable memory breakdown */}
         <div>
-          <p className="text-[10px] font-mono tracking-widest uppercase text-gray-400 dark:text-gray-500 mb-2">
-            Erasable memory breakdown — click a segment to explore
+          <p className="text-[10px] font-mono tracking-widest uppercase text-gray-500 dark:text-gray-400 mb-2">
+            Erasable memory breakdown — select a segment to explore
           </p>
 
           {/* Segmented bar */}
@@ -157,7 +168,7 @@ export default function AGCMemoryMap() {
               >
                 <span className={`w-2.5 h-2.5 rounded-sm flex-shrink-0 ${seg.barClass}`} />
                 {seg.label}
-                <span className="text-gray-400 dark:text-gray-600">({seg.words}w)</span>
+                <span className="text-gray-500 dark:text-gray-400">({seg.words}w)</span>
               </button>
             ))}
           </div>
@@ -174,7 +185,7 @@ export default function AGCMemoryMap() {
               <span className="text-[10px] font-mono px-1.5 py-0.5 rounded border border-gray-300 dark:border-gray-600 text-gray-500 dark:text-gray-400">
                 {selected.usage}
               </span>
-              <span className="text-[10px] font-mono text-gray-400 dark:text-gray-500 ml-auto">
+              <span className="text-[10px] font-mono text-gray-500 dark:text-gray-400 ml-auto">
                 {selected.words} words ·{" "}
                 {Math.round((selected.words * 15) / 8)} bytes ·{" "}
                 {((selected.words / TOTAL_ERASABLE) * 100).toFixed(1)}% of RAM
@@ -186,9 +197,9 @@ export default function AGCMemoryMap() {
           </div>
         ) : (
           <div className="rounded-lg p-4 border border-dashed border-gray-200 dark:border-gray-700 text-center">
-            <p className="text-[12px] font-mono text-gray-400 dark:text-gray-500">
-              Click any segment above to see what lived in that memory region
-              during lunar descent.
+            <p className="text-[12px] font-mono text-gray-500 dark:text-gray-400">
+              Select a segment to see what lived there. Sizes are counted from the
+              Apollo 11 source code.
             </p>
           </div>
         )}

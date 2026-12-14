@@ -3,8 +3,11 @@ author: Ayushman Gupta
 title: "From Toyota's Assembly Lines to India's Streets: The QR Code Journey"
 type: Case Study
 date: 29-01-2025
+updated: 14-12-2026
 cover_img: https://github.com/ayushman-git/moonbox/blob/main/assets/images/assembly.jpeg?raw=true
 showAside: true
+seo_title: "How QR Codes Work: Structure & Error Correction"
+seo_description: "What each part of a QR code does, how data becomes black and white squares, and how Reed-Solomon error correction keeps damaged codes readable."
 introduction: In India, QR codes have become as common as auto-rickshaws dodging through traffic. No matter however small or remote you find a shop, chances are that they will have these pixelated printouts ready for you to make the payment. Yes, those are QR codes, and they've become as essential as a smartphone in the hands of every shopkeeper—integral and universally embraced.
 ---
 
@@ -13,7 +16,7 @@ introduction: In India, QR codes have become as common as auto-rickshaws dodging
     style={{
     margin: "0px 0px"
  }}>
-    <img src="https://s17233.pcdn.co/blog/wp-content/uploads/2024/02/qr-code-basics-hero.png" alt="artistic qr showcase" style={{
+    <img src="/articles/qr/qr.jpeg" width="882" height="736" alt="Blueprint-style drawing of a QR code with its three corner symbols and margin labelled" style={{
         borderRadius: "8px",
         margin: "0px auto"
     }} />
@@ -24,13 +27,13 @@ In India, QR codes have become as common as auto-rickshaws dodging through traff
 
 Unlike traditional barcodes, which store information in a single direction (horizontally), QR codes store data both horizontally and vertically. This structure lets them encode much more data, from URLs and text to contact information and payment details.
 
-This two-dimensional structure is what gives QR codes their distinctive square shape with patterns of black and white modules. A QR code is blazingly fast, thanks to some nifty techniques, it can store lots of data (upto 23,624 bits) and it can error correct itself if some part of the QR is missing. Things like these make the adoption of QR code so rampant.
+This two-dimensional structure is what gives QR codes their distinctive square shape with patterns of black and white modules. A QR code is blazingly fast to read, it can store [up to 23,624 bits](https://www.qrcode.com/en/about/version.html), and it can repair itself if some part of it is missing. It is also free to use, because its makers chose not to enforce their patent. Things like these make the adoption of QR codes so rampant.
 
  <figure
     style={{
     margin: "72px 0px"
  }}>
-    <img src="https://cdn.mos.cms.futurecdn.net/z9Vd2xybjoM9jMbbkVd8Xh-1200-80.jpg" alt="qr art" style={{
+    <RemoteImage src="https://cdn.mos.cms.futurecdn.net/z9Vd2xybjoM9jMbbkVd8Xh-1200-80.jpg" width="1200" height="675" alt="qr art" style={{
         borderRadius: "8px",
         margin: "24px auto"
     }} />
@@ -39,11 +42,11 @@ This two-dimensional structure is what gives QR codes their distinctive square s
 </Block>
 <Block>
 # History
-Back in 1994, a couple of ingenious engineers at Denso Wave (a Toyota subsidiary) were wrestling with a problem: how to make tracking car parts on assembly lines more efficient. Barcodes were used extensively at that time but they had few limitations. They only stores tiny bit of information and forced workers to scan multiple barcodes for a single automotive component. Enter Masahiro Hara and his small team, who decided it make tracking of automotive component seamless and they introduced QR codes. A two-dimensional marvel that could pack in a whopping 7,000 characters, including kanji (漢字).
+Back in the early 1990s, [a team of just two engineers](https://www.qrcode.com/en/history/) at what is now Denso Wave (then a division of Denso, a parts maker in the Toyota group) were wrestling with a problem: how to make tracking car parts on assembly lines more efficient. Barcodes were used extensively at that time, but they had their limits. One could hold only about 20 characters, which forced workers to scan several barcodes for a single component. Enter Masahiro Hara and his one teammate. After a year and a half they had the QR code, short for *quick response*, and it was released in 1994. A two-dimensional marvel that could pack in a whopping 7,000 digits, and kanji (漢字) too.
 
-With its distinctive square shape and those funky patterns in the corners (called position detection patterns), the QR code allowed scanners to read data from any angle at lightning speed. Imagine upgrading from a bicycle to a starship in the world of data handling. This simple yet intuitive encoding and decoding of data helped Toyota to massive boost their manufacturing.
+With its distinctive square shape and those funky patterns in the corners (called position detection patterns), the QR code could be read from any angle, more than ten times faster than other codes. To find a pattern that scanners would not confuse with anything else, the team surveyed fliers, magazines and cardboard boxes for the ratio of black to white that turned up least. The car industry adopted it for its *kanban* system, which tracks parts through production.
 
-But the QR code didn't stop there. Someone thought, "If we can manage car parts with these codes, why not use them to pay the vegetable vendor at the local mandi?" And so, QR codes leaped from the Aichi Prefecture (HQ of Denso Wave) into bustling markets and remote villages. Now, they're not just tracking car parts; they're revolutionising commerce in India and many other developing countries.
+But the QR code didn't stop there. Someone thought, "If we can manage car parts with these codes, why not use them to pay the vegetable vendor at the local mandi?" And so, QR codes leaped from the factories of Aichi Prefecture into bustling markets and remote villages. Now, they're not just tracking car parts; they're revolutionising commerce in India and many other developing countries.
 </Block>
 
 <Block>
@@ -52,7 +55,7 @@ But the QR code didn't stop there. Someone thought, "If we can manage car parts 
     style={{
     margin: "0px 0px"
  }}>
-    <img src="https://qrcodedynamic.com/blog/content/images/size/w1000/2024/12/qr-code-structure.png" alt="qr code breakdown" style={{
+    <RemoteImage src="https://qrcodedynamic.com/blog/content/images/size/w1000/2024/12/qr-code-structure.png" width="1000" height="741" alt="qr code breakdown" style={{
         borderRadius: "8px",
         margin: "0px auto"
     }} />
@@ -65,8 +68,8 @@ Ever wondered how your phone miraculously deciphers a QR code even when you're h
 
 These markers are like the North Star for your scanner, helping it figure out which way is up, down, left, or right—no matter how you're holding your phone. Even if you're scanning sideways like a curious parrot **🦜**, these squares have got your back. They reduce the chances of misreading the code, which is especially handy when the QR code is wrapped around a steaming cup of chai or printed on a slightly crumpled receipt from your favourite street vendor.
 
-- Each position marker is a square-in-a-square-in-a-square—a 7x7 black square, surrounded by a white border, which is then enclosed by another black border. It's like the matryoshka doll of squares!
-- The innermost black square is known as the **Finder Pattern**—think of it as the QR code's homing beacon that your scanner locks onto amidst the sea of tiny squares.
+- Each position marker is a square-in-a-square-in-a-square: a [7x7 black square, with a 5x5 white square inside it, and a solid 3x3 black square in the middle](https://www.thonky.com/qr-code-tutorial/module-placement-matrix). It's like the matryoshka doll of squares!
+- The official name is **Finder Pattern**. Cut across one in any direction and the black and white runs come out in the ratio 1:1:3:1:1. That ratio is the homing beacon your scanner locks onto amidst the sea of tiny squares.
 - Once these three key markers are identified, your scanner establishes a coordinate grid to map out all the tiny modules (the black and white squares). This grid allows the scanner to accurately read the data encoded within the QR code.
 - Whether you're tilting your phone or scanning from an angle to avoid glare, the position markers help correct any rotational issues. They ensure that, no matter how you hold your device, the scanner reads the code accurately.
 
@@ -83,12 +86,12 @@ These patterns help the scanner determine the size of the data grid—the number
 - The horizontal timing pattern connects the two position markers at the top, while the vertical one links the top-left and bottom-left markers.
 - By counting the modules in the timing patterns, the scanner can figure out the version of the QR code and adjust its decoding algorithm accordingly.
 ## Version
-The Timing Patterns tells us about the version of the QR code. The versioning in QR ranges from 1 to 40, 1 being the smallest and 40 being able to store humongous amount of data.
+The Timing Patterns tells us about the version of the QR code. Versions run [from 1 to 40](https://www.qrcode.com/en/about/version.html). Version 1 is 21 modules on each side, and every step adds 4 more, up to 177 for version 40, which can store a humongous amount of data.
  <figure
     style={{
     margin: "72px 0px"
  }}>
-    <img src="https://huonw.github.io/blog/2021/09/qr-error-correction/v1-v18-v40.png" alt="qr code breakdown" style={{
+    <RemoteImage src="https://huonw.github.io/blog/2021/09/qr-error-correction/v1-v18-v40.png" width="1110" height="378" alt="qr code breakdown" style={{
         borderRadius: "8px",
         margin: "24px auto"
     }} />
@@ -109,12 +112,12 @@ Each little square in the QR code grid, known as a module, represents a bit of d
 **Encoding Modes** <br />
 QR codes are versatile—they use different modes to efficiently encode various types of data:
 - **Numeric Mode:** Handles only numbers, storing up to 7,089 digits. That's enough to include your entire contact list's phone numbers.
-- **Alphanumeric Mode:** Accommodates numbers and letters (up to 4,296 characters). Perfect for encoding website URLs or short messages.
-- **Byte Mode**: For more complex data like ASCII and UTF-8 characters, storing up to 2,953 bytes. Ideal when you need to include email addresses, passwords, or other special characters.
+- **Alphanumeric Mode:** Accommodates numbers, capital letters and a few symbols (up to 4,296 characters). Good for serial numbers and short codes. An ordinary web address has lowercase letters, so it needs the next mode.
+- **Byte Mode**: For more complex data like ASCII and UTF-8 characters, storing up to 2,953 bytes. This is the one used for most web links, email addresses and anything else with lowercase or special characters.
 - **Kanji Mode**: Specifically designed for Japanese Kanji characters, storing up to 1,817 characters. A nod to the QR code's Japanese origins.
 
 **Data Masking** <br />
-To keep scanners from getting confused by patterns that resemble the positioning markers or by large blocks of the same colour, QR codes use data masking. Think of it as applying a filter that rearranges the modules to avoid misleading patterns while preserving the underlying data.
+To keep scanners from getting confused by patterns that resemble the positioning markers or by large blocks of the same colour, QR codes use data masking. Nothing is moved. A repeating pattern is laid over the data, and wherever it falls, black and white are swapped. There are [eight patterns to choose from](https://www.thonky.com/qr-code-tutorial/data-masking). The generator tries each one, keeps the one that looks most evenly mixed, and records its number in the code so that the scanner can undo it.
 </Block>
 <Block>
 # Error Correction: How QR Codes Stay Readable Even When Damaged
@@ -149,39 +152,39 @@ QR codes work kind of like your block castle.
     style={{
     margin: "72px 0px"
  }}>
-    <img src="https://help.scantrust.com/hc/article_attachments/15642901913884" alt="qr code error correction" style={{
+    <RemoteImage src="https://help.scantrust.com/hc/article_attachments/15642901913884" width="1183" height="1073" alt="qr code error correction" style={{
         borderRadius: "8px",
         margin: "24px auto"
     }} />
     <Figcaption>Fig.5 - QR Code Error Correction Levels</Figcaption>
     </figure>
 
-QR codes offer four levels of error correction to balance data capacity and resilience:
+QR codes offer [four levels of error correction](https://www.qrcode.com/en/about/error_correction.html) to balance data capacity and resilience. The percentages count codewords, which are blocks of 8 modules:
 
  <div>**Level L (Low):**</div>
-- Approximate Recovery Capability: Can correct up to 7% of errors.
+- Approximate Recovery Capability: Can restore about **7%** of the code.
 - Use Case: Ideal when data capacity is a priority, and the environment is controlled (e.g., scanning from screens).
 
  <div style={{marginTop: "8px"}}>**Level M (Medium):**</div>
-- Approximate Recovery Capability: Can correct up to **15%** of errors.
+- Approximate Recovery Capability: Can restore about **15%** of the code.
 - Use Case: Suitable for general use, offering a balance between capacity and error correction.
 
  <div>**Level Q (Quartile):**</div>
-- Approximate Recovery Capability: Can correct up to **25%** of errors.
+- Approximate Recovery Capability: Can restore about **25%** of the code.
 - Use Case: Good for codes that may suffer moderate damage or are printed on uneven surfaces.
 
  <div>**Level H (High):**</div>
-- Approximate Recovery Capability: Can correct up to 30% of errors.
+- Approximate Recovery Capability: Can restore about **30%** of the code.
 - Use Case: Best for harsh conditions where the code might be significantly damaged (e.g., industrial settings).
 
-**Note:** Increasing the error correction level adds more redundant data, which reduces the amount of space available for actual information.
+**Note:** Increasing the error correction level adds more redundant data, which reduces the amount of space available for actual information. Repairing one damaged codeword costs two spare ones, so a level Q code spends about half its space on protection.
 </Block>
 <Block> 
 <figure
     style={{
     margin: "72px 0px"
  }}>
-    <img src="https://www.metablocks.com/wp-content/uploads/2012/07/qrcode_in_2.jpg" alt="qr code error correction" style={{
+    <RemoteImage src="https://www.metablocks.com/wp-content/uploads/2012/07/qrcode_in_2.jpg" width="660" height="1101" alt="qr code error correction" style={{
         borderRadius: "8px",
         margin: "24px auto"
     }} />
@@ -193,4 +196,14 @@ From Toyota's assembly lines to the bustling markets of India, QR codes have com
 It's easy to look at a QR code and see just black and white squares, but beneath that unassuming grid lies a blend of robust mathematics, error correction, and clever encoding. This synergy of design and tech ensures QR codes remain both highly accessible and remarkably reliable.
 
 Their versatility, efficiency, and resilience remind us that making things appear simple often demands the greatest ingenuity and care. What seems straightforward to the user—just point and scan—belies the careful planning and problem-solving at play behind the scenes. And with continued evolution and adoption, QR codes will likely remain at the heart of digital interactions for years to come, exemplifying how even the most routine technologies can reflect some of our most brilliant ideas. 
+</Block>
+
+<Block>
+# Sources
+
+- Denso Wave, [History of the QR Code](https://www.qrcode.com/en/history/), told by its inventor.
+- Denso Wave, [information capacity and versions](https://www.qrcode.com/en/about/version.html) and [error correction](https://www.qrcode.com/en/about/error_correction.html).
+- Thonky, QR Code Tutorial: [module placement](https://www.thonky.com/qr-code-tutorial/module-placement-matrix) and [data masking](https://www.thonky.com/qr-code-tutorial/data-masking). The best place to go next if you want to build one by hand.
+
+*Corrected on 14 December 2026: the shape of the finder pattern, how masking works, and what alphanumeric mode can hold.*
 </Block>

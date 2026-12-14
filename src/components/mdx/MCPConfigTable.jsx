@@ -3,24 +3,29 @@ import React from 'react';
 const MCPConfigTable = () => {
   const scenarios = [
     {
+      scenario: "Remote server",
+      config: "https://mcp.your-domain.com/mcp",
+      notes: "Most clients, including ChatGPT, Claude and Cursor, accept the address directly and handle the login. Needs HTTPS."
+    },
+    {
       scenario: "Local HTTP (dev)",
-      config: "mcp-remote http://localhost:3000/mcp 9696 --transport http-only",
-      notes: "MCP on localhost:3000, Auth on localhost:4000. Great for testing."
+      config: "http://localhost:3000/mcp",
+      notes: "Connect with the MCP Inspector, or any client that runs on your own machine. Hosted clients cannot reach localhost."
     },
     {
-      scenario: "Remote HTTPS",
-      config: "mcp-remote https://mcp.your-domain.com/mcp 9696 --transport http-only",
-      notes: "Use when server is deployed to Vercel, Railway, EC2, etc. Requires HTTPS + .well-known."
+      scenario: "STDIO-only client",
+      config: "npx mcp-remote https://mcp.your-domain.com/mcp",
+      notes: "A bridge for clients that can only start a local command. It opens the browser for the login."
     },
     {
-      scenario: "Pure STDIO (no remote)",
-      config: "node ./server.js --transport=stdio",
-      notes: "Direct connection to your server's stdio. Fastest dev loop. No HTTP bridge."
+      scenario: "Local STDIO server",
+      config: "node ./stdio.js",
+      notes: "No HTTP and no OAuth. Needs a small entry file of its own, and takes its credentials from environment variables."
     },
     {
       scenario: "LangGraph / Agentic AI",
       config: "new MultiServerMCPClient({ mcpServers: { ... }})",
-      notes: "Works with both mcp-remote (HTTP bridge) and pure stdio. Auto-discovers tools."
+      notes: "Takes both remote addresses and local commands, and turns their tools into LangChain tools."
     }
   ];
 

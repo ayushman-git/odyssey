@@ -7,9 +7,9 @@ const PROCESSORS = [
   { name: "Intel 8086",          year: 1978, mhz: 10,     note: "First x86 processor" },
   { name: "Intel 486 DX",        year: 1989, mhz: 25,     note: "Era of early Windows PCs" },
   { name: "Pentium MMX",         year: 1997, mhz: 200,    note: "Late 90s desktop PC" },
-  { name: "Raspberry Pi Zero 2W",year: 2021, mhz: 1000,   note: "A $15 computer with 488× the AGC" },
+  { name: "Raspberry Pi Zero 2W",year: 2021, mhz: 1000,   note: "A $15 computer with 488× the AGC's clock speed" },
   { name: "iPhone 14 A15",       year: 2022, mhz: 3230,   note: "In your pocket right now" },
-  { name: "Apple M4 Max",        year: 2024, mhz: 4500,   note: "~2,197× faster than the AGC" },
+  { name: "Apple M4 Max",        year: 2024, mhz: 4500,   note: "~2,197× the AGC's clock speed" },
 ];
 
 const LOG_MIN = Math.log10(PROCESSORS[0].mhz);
@@ -30,7 +30,7 @@ export default function AGCClockComparison() {
   return (
     <div className="my-10 rounded-xl border border-gray-200 dark:border-gray-700 overflow-hidden bg-white dark:bg-gray-900">
       <div className="px-5 py-4 border-b border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800/60">
-        <p className="text-[10px] font-mono tracking-widest uppercase text-gray-400 dark:text-gray-500 mb-0.5">
+        <p className="text-[10px] font-mono tracking-widest uppercase text-gray-500 dark:text-gray-400 mb-0.5">
           Clock Speed — Logarithmic Scale
         </p>
         <p className="text-sm font-medium text-gray-800 dark:text-gray-200">
@@ -64,7 +64,7 @@ export default function AGCClockComparison() {
                     {proc.name}
                   </span>
                   <span
-                    className="text-[10px] font-mono text-gray-400 dark:text-gray-600"
+                    className="text-[10px] font-mono text-gray-500 dark:text-gray-400"
                     style={{ opacity: dimmed ? 0.2 : 1 }}
                   >
                     {proc.year}
@@ -74,7 +74,7 @@ export default function AGCClockComparison() {
                   className={`text-[11px] font-mono transition-opacity duration-200 ${
                     proc.highlight
                       ? "text-gray-700 dark:text-gray-300"
-                      : "text-gray-400 dark:text-gray-500"
+                      : "text-gray-500 dark:text-gray-400"
                   }`}
                   style={{ opacity: dimmed ? 0.2 : 1 }}
                 >
@@ -97,7 +97,7 @@ export default function AGCClockComparison() {
                 className="overflow-hidden transition-all duration-200"
                 style={{ maxHeight: isHovered ? 28 : 0, opacity: isHovered ? 1 : 0 }}
               >
-                <p className="text-[10px] font-mono text-gray-400 dark:text-gray-500 mt-1">
+                <p className="text-[10px] font-mono text-gray-500 dark:text-gray-400 mt-1">
                   {proc.note}
                 </p>
               </div>
@@ -109,7 +109,7 @@ export default function AGCClockComparison() {
           <p className="text-[11px] font-mono text-gray-500 dark:text-gray-400">
             Bars are proportional on a <span className="italic">logarithmic</span> scale. Each step represents a 10× increase.
           </p>
-          <p className="text-[11px] font-mono text-gray-400 dark:text-gray-500">
+          <p className="text-[11px] font-mono text-gray-500 dark:text-gray-400">
             On a linear scale, the AGC bar would be{" "}
             <span className="font-medium text-gray-600 dark:text-gray-300">0.045%</span>{" "}
             of the M4 Max bar. It would be invisible.
