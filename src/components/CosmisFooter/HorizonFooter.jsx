@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { OBSERVER, TIME_SCALE } from "@/lib/observer";
+import DeferredClientSection from "../DeferredClientSection";
 import SocialLinks from "../SocialLinks";
 import WhatImListeningTo from "../WhatImListeningTo";
 import StarTrails, { arrivalTime, azimuthX } from "./StarTrails";
@@ -30,9 +31,11 @@ const observerOffset = 330; // minutes east of UTC
 // The sky scrolls slower than the page, so the horizon rises into the frame last.
 const PARALLAX = 0.4;
 
+// Null until mounted: the server cannot know the visitor's clock.
 function useNow(interval) {
-  const [now, setNow] = useState(() => Date.now());
+  const [now, setNow] = useState(null);
   useEffect(() => {
+    setNow(Date.now());
     const id = setInterval(() => setNow(Date.now()), interval);
     return () => clearInterval(id);
   }, [interval]);
@@ -40,8 +43,8 @@ function useNow(interval) {
 }
 
 function Exposure() {
-  const [arrival] = useState(arrivalTime);
-  const seconds = Math.max(0, Math.floor((useNow(1000) - arrival) / 1000));
+  const now = useNow(1000);
+  const seconds = now === null ? 0 : Math.max(0, Math.floor((now - arrivalTime()) / 1000));
   const part = (value) => String(value).padStart(2, "0");
   return (
     <span className="tabular-nums">
@@ -53,7 +56,8 @@ function Exposure() {
 // The visitor's clock gives their rough longitude, and so how long the sky
 // takes to turn from over Hyderabad to over them.
 function SameSky() {
-  const now = new Date(useNow(15000));
+  const time = useNow(15000);
+  const now = new Date(time ?? 0);
   const lag = observerOffset + now.getTimezoneOffset();
   const hours = Math.floor(Math.abs(lag) / 60);
   const minutes = Math.abs(lag) % 60;
@@ -63,9 +67,10 @@ function SameSky() {
   if (lag > 0) yours = `These stars reach you in about ${span}`;
   if (lag < 0) yours = `These stars passed over you about ${span} ago`;
 
+  // Blank, not absent, before the clock is known, so the footer keeps its height.
   const rows = [
-    [OBSERVER.name, `${observerTime.format(now)} ${OBSERVER.timeZoneLabel}`],
-    ["Your sky", yours],
+    [OBSERVER.name, time === null ? "\u00a0" : `${observerTime.format(now)} ${OBSERVER.timeZoneLabel}`],
+    ["Your sky", time === null ? "\u00a0" : yours],
   ];
 
   return (
@@ -120,7 +125,9 @@ export default function HorizonFooter() {
       >
         <div className="relative h-[92svh] min-h-[520px] max-h-[980px] overflow-hidden">
           <div ref={skyRef} className="absolute inset-0 will-change-transform">
-            <StarTrails onLayout={setLayout} />
+            <DeferredClientSection className="h-full" placeholderClassName="h-full" rootMargin="500px">
+              <StarTrails onLayout={setLayout} />
+            </DeferredClientSection>
           </div>
           <div className={`absolute inset-x-0 top-6 flex flex-wrap justify-between gap-x-8 gap-y-2 ${gutterClass}`}>
             <p className={captionClass}>
@@ -166,7 +173,7 @@ export default function HorizonFooter() {
           </div>
 
           <div className={`mt-12 pt-5 border-t border-white/10 flex flex-col sm:flex-row justify-between gap-2 ${captionClass}`}>
-            <p>© {new Date().getFullYear()} Ayushman Gupta</p>
+            <p>© <span suppressHydrationWarning>{new Date().getFullYear()}</span> Ayushman Gupta</p>
             <p>Star data: d3-celestial · stereographic, facing north</p>
           </div>
         </div>

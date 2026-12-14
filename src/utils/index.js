@@ -1,3 +1,5 @@
+import { AUTHOR_NAME, X_HANDLE, absoluteUrl } from "@/data/site";
+
 export const openLink = (link) => {
   window.open(link, "_blank");
 };
@@ -38,59 +40,45 @@ export const underscoreDelimiter = (str) => {
   return str.toLowerCase().replaceAll(" ", "_");
 };
 
-// New function to generate metadata for blog and article pages
-export const generatePageMetadata = ({ 
-  title, 
-  description, 
-  image, 
-  type = 'website', 
-  url, 
-  date, 
-  authors = ["Ayushman Gupta"]
-}) => {
-  const baseUrl = 'https://ayushman.dev';
-  const fullUrl = url ? `${baseUrl}${url}` : baseUrl;
-  
-  const metadata = {
-    metadataBase: new URL(baseUrl),
+// Article dates are written DD-MM-YYYY; crawlers only read ISO 8601.
+export const toIsoDate = (dateString) => dateString.split("-").reverse().join("-");
+
+export const articlePath = ({ type, slug }) => `/blog/${convertToSlug(type)}/${slug}/`;
+
+// Introductions are Markdown; search results and link previews show them raw.
+export const plainText = (str) => str.replace(/[*`]/g, "").replace(/\s+/g, " ").trim();
+
+// Metadata for the blog index and article pages. Next.js replaces the layout's
+// openGraph and twitter objects whole, so every field is set here.
+export const generatePageMetadata = ({ title, description, image, imageSize, type = "website", path, date }) => {
+  const url = absoluteUrl(path);
+  const fullTitle = `${title} | ${AUTHOR_NAME}`;
+
+  return {
     title,
     description,
+    alternates: { canonical: url },
     openGraph: {
-      title,
+      title: fullTitle,
       description,
-      url: fullUrl,
+      url,
       type,
-      images: [
-        {
-          url: image,
-          width: 1200,
-          height: 630,
-          alt: title,
-        }
-      ],
+      siteName: AUTHOR_NAME,
+      locale: "en_US",
+      images: [{ url: image, ...imageSize, alt: title }],
+      ...(type === "article" && {
+        publishedTime: toIsoDate(date),
+        authors: [absoluteUrl("/")],
+      }),
     },
-    alternates: {
-      canonical: fullUrl,
-    }
-  };
-  
-  // Add article-specific properties
-  if (type === 'article') {
-    metadata.openGraph.publishedTime = date;
-    metadata.openGraph.authors = authors;
-    metadata.openGraph.siteName = "Ayushman Gupta | Odyssey";
-    metadata.openGraph.locale = "en_US";
-    
-    // Add Twitter card for articles
-    metadata.twitter = {
-      card: 'summary_large_image',
-      title,
+    twitter: {
+      card: "summary_large_image",
+      creator: X_HANDLE,
+      title: fullTitle,
       description,
       images: [image],
-    };
-  }
-  
-  return metadata;
+    },
+  };
 };
 
 export const convertToSlug = (str) => {

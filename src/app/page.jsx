@@ -1,95 +1,48 @@
-"use client";
+import Contact from "@/components/Contact";
+import HorizonFooter from "@/components/CosmisFooter/HorizonFooter";
+import DeferredStack from "@/components/home/DeferredStack";
+import HomeHero from "@/components/home/HomeHero";
+import JsonLd from "@/components/JsonLd";
+import ProjectGallery from "@/components/ProjectGallery";
+import { AUTHOR_NAME, absoluteUrl, personSchema, websiteRef } from "@/data/site";
 
-import dynamic from "next/dynamic";
-import Script from "next/script";
+export const metadata = {
+  alternates: { canonical: absoluteUrl("/") },
+};
 
-const HomeHero = dynamic(() => import("@/components/home/HomeHero"));
-const DeferredClientSection = dynamic(
-  () => import("@/components/DeferredClientSection"),
-  { ssr: false }
-);
-const Contact = dynamic(() => import("@/components/Contact"), {
-  ssr: false,
-  loading: () => <div className="h-[680px]" />,
-});
-const ProjectGallery = dynamic(() => import("@/components/ProjectGallery"), {
-  ssr: false,
-  loading: () => (
-    <div className="h-96 flex items-center justify-center">
-      <div className="text-white opacity-60">Loading projects...</div>
-    </div>
-  ),
-});
-const MyStack = dynamic(() => import("@/components/MyStack"), {
-  ssr: false,
-  loading: () => <div className="h-[600px]" />,
-});
-const CosmicFooter = dynamic(() => import("@/components/CosmisFooter"), {
-  ssr: false,
-  loading: () => <div className="h-[900px]" />,
-});
+const profileSchema = {
+  "@type": "ProfilePage",
+  "@id": `${absoluteUrl("/")}#profile`,
+  name: AUTHOR_NAME,
+  url: absoluteUrl("/"),
+  isPartOf: websiteRef,
+  mainEntity: personSchema,
+};
 
+// The bio, projects and footer are in the server HTML, so a crawler that never
+// scrolls or runs JavaScript still reads who the site is about. Only the sky
+// canvases wait until they are near the screen.
 export default function Home() {
-  const homeJsonLd = {
-    "@context": "https://schema.org",
-    "@type": "WebSite",
-    name: "Ayushman Gupta | Developer & Designer",
-    url: "https://ayushman.dev",
-    description:
-      "Personal portfolio of Ayushman Gupta, a developer and designer specializing in web development and creative solutions.",
-    author: {
-      "@type": "Person",
-      name: "Ayushman Gupta",
-    },
-  };
-
   return (
     <main>
-      <Script
-        id="home-schema"
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(homeJsonLd),
-        }}
-      />
+      <JsonLd graph={[profileSchema]} />
 
       <div className="bg-black min-h-screen md:p-4 p-0">
         <HomeHero />
 
-        <DeferredClientSection
-          id="about"
-          className="relative overflow-hidden"
-          placeholderClassName="h-[640px]"
-          rootMargin="400px"
-        >
+        <section id="about" className="relative overflow-hidden">
           <Contact />
-        </DeferredClientSection>
+        </section>
 
-        <DeferredClientSection
-          id="projects"
-          className="px-6 md:px-16 lg:px-24 py-20 relative z-20 bg-black"
-          placeholderClassName="h-[520px]"
-          rootMargin="500px"
-        >
+        <section id="projects" className="px-6 md:px-16 lg:px-24 py-20 relative z-20 bg-black">
           <ProjectGallery />
-        </DeferredClientSection>
+        </section>
 
-        <DeferredClientSection
-          id="my-stack"
-          className="py-28 md:py-44 relative z-20 bg-black"
-          placeholderClassName="h-[1100px]"
-          rootMargin="500px"
-        >
-          <MyStack />
-        </DeferredClientSection>
+        <DeferredStack />
 
-        <DeferredClientSection
-          className="bg-black"
-          placeholderClassName="h-[900px]"
-          rootMargin="500px"
-        >
-          <CosmicFooter />
-        </DeferredClientSection>
+        <section className="bg-black">
+          <HorizonFooter />
+        </section>
       </div>
     </main>
   );

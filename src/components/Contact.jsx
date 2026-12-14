@@ -3,7 +3,7 @@
 import React, { useRef } from "react";
 import Me from "@/assets/images/cover.webp";
 import Image from "next/image";
-import { motion, useScroll, useTransform } from "framer-motion";
+import { motion, useInView, useScroll, useTransform } from "framer-motion";
 
 // Pre-compute word delays for the whole bio block as one sequential reveal
 const BIO_PARAGRAPHS = [
@@ -30,6 +30,9 @@ const wordVariant = {
 function Contact() {
   const sectionRef = useRef(null);
   const headingRef = useRef(null);
+  const rootRef = useRef(null);
+  // The shapes animate forever, so they only exist while the section is near.
+  const inView = useInView(rootRef, { margin: "400px" });
 
   const { scrollYProgress } = useScroll({
     target: sectionRef,
@@ -62,10 +65,10 @@ function Contact() {
   ];
 
   return (
-    <div className="relative z-20 my-20 md:my-36 lg:my-52 px-4 sm:px-6 md:px-0 overflow-hidden">
+    <div ref={rootRef} className="relative z-20 my-20 md:my-36 lg:my-52 px-4 sm:px-6 md:px-0 overflow-hidden">
       {/* Background floating shapes */}
       <div className="absolute inset-0 pointer-events-none z-0">
-        {shapes.map((shape, i) => (
+        {inView && shapes.map((shape, i) => (
           <motion.div
             key={i}
             className={shape.className}
@@ -75,13 +78,13 @@ function Contact() {
         ))}
       </div>
 
-      <motion.h1
+      <motion.h2
         ref={headingRef}
         style={{ scale: headingScale, y: headingY }}
         className="text-gray-200 text-4xl sm:text-6xl md:text-7xl lg:text-9xl text-center font-semibold relative z-30"
       >
         Ayushman Gupta
-      </motion.h1>
+      </motion.h2>
 
       <section
         ref={sectionRef}
@@ -113,7 +116,7 @@ function Contact() {
                 src={Me}
                 width={800}
                 height={600}
-                priority
+                sizes="(max-width: 832px) 100vw, 800px"
                 className="rounded-2xl w-full transform-gpu"
                 style={{ height: "auto" }}
                 alt="Ayushman Gupta"
@@ -147,14 +150,13 @@ function Contact() {
           {BIO_WORD_DATA.map(({ words }, pIdx) => (
             <p key={pIdx} className={pIdx < BIO_WORD_DATA.length - 1 ? "mb-4" : ""}>
               {words.map(({ word, delay }, wIdx) => (
-                <motion.span
-                  key={wIdx}
-                  custom={delay}
-                  variants={wordVariant}
-                  className="inline-block mr-1"
-                >
-                  {word}
-                </motion.span>
+                // Real spaces between the words: crawlers, screen readers and
+                // copy-paste would otherwise get one long run-on word.
+                <React.Fragment key={wIdx}>
+                  <motion.span custom={delay} variants={wordVariant} className="inline-block">
+                    {word}
+                  </motion.span>{" "}
+                </React.Fragment>
               ))}
             </p>
           ))}

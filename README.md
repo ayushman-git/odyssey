@@ -129,7 +129,7 @@ Example frontmatter:
 
 ```mdx
 ---
-author: Ayushman
+author: Ayushman Gupta
 title: "Building Authenticated MCP Servers"
 type: Technical Guide
 date: 24-09-2025

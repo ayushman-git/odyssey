@@ -110,7 +110,7 @@ const SocialLinks = ({ variant = "default" }) => {
               key={index}
               href={link.href}
               target="_blank"
-              rel="noopener noreferrer"
+              rel="me noopener noreferrer"
               className={`${theme.textColor} ${theme.hoverColor} inline-flex h-5 w-5 items-center justify-center transition-colors duration-300`}
               aria-label={link.label}
               onClick={handleEmailClick}

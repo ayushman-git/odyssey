@@ -1,5 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getArticles } from '@/lib/posts';
+import { AUTHOR_NAME, absoluteUrl } from '@/data/site';
+import { articlePath, convertToSlug } from '@/utils/index.js';
 import RSS from 'rss';
 
 // Route segment config for caching
@@ -7,12 +9,9 @@ export const revalidate = 3600; // Revalidate every hour
 export const dynamic = 'force-dynamic'; // Ensure we can use dynamic data
 
 // Generate RSS feed using the rss package
-function generateRSSFeed(articles, requestUrl) {
-  // Extract the actual domain from the request to handle www vs non-www
-  const url = new URL(requestUrl);
-  const baseUrl = `${url.protocol}//${url.host}`;
-  const feedUrl = `${baseUrl}/api/rss`;
-  const blogUrl = `${baseUrl}/blog`;
+function generateRSSFeed(articles) {
+  const feedUrl = absoluteUrl('/api/rss');
+  const blogUrl = absoluteUrl('/blog');
   const currentDate = new Date();
   
   // Create new RSS feed instance with enhanced metadata
@@ -30,7 +29,7 @@ function generateRSSFeed(articles, requestUrl) {
     generator: 'Next.js RSS Generator',
     docs: 'https://cyber.harvard.edu/rss/rss.html',
     ttl: 60,
-    image_url: `${baseUrl}/cover.jpg`,
+    image_url: absoluteUrl('/cover.jpg'),
     image_title: "Ayushman Gupta's Blog",
     image_link: blogUrl,
     image_width: 144,
@@ -62,9 +61,10 @@ function generateRSSFeed(articles, requestUrl) {
     // Parse date for RSS
     const articleDate = new Date(article.date.split('-').reverse().join('-'));
     
-    // Generate correct article URL structure: /blog/[type]/[slug]
-    const articleType = article.type ? article.type.toLowerCase().replace(/\s+/g, '-') : 'article';
-    const articleUrl = `${blogUrl}/${articleType}/${article.slug}`;
+    const articleUrl = absoluteUrl(articlePath(article));
+    // An ID, not a link. Readers already hold it in this exact form; changing it
+    // would show every subscriber all the old articles again.
+    const guid = `https://www.ayushman.dev/blog/${convertToSlug(article.type)}/${article.slug}`;
     
     // Create description from introduction or excerpt
     const description = article.introduction || 
@@ -87,14 +87,14 @@ function generateRSSFeed(articles, requestUrl) {
     // Add item to feed with enhanced metadata
     feed.item({
       title: article.title,
-      guid: articleUrl,
+      guid,
       url: articleUrl,
       date: articleDate,
       description: finalDescription,
-      author: article.author || 'Ayushman Gupta',
+      author: article.author || AUTHOR_NAME,
       categories: [article.type || 'Article'],
       enclosure: article.cover_img ? {
-        url: article.cover_img,
+        url: absoluteUrl(article.cover_img),
         type: article.cover_img.includes('.png') ? 'image/png' : 'image/jpeg',
         length: 0 // Length unknown, but enclosure is valid
       } : undefined,
@@ -126,8 +126,8 @@ export async function GET(request) {
       });
     }
 
-    // Generate RSS XML with dynamic URL based on request
-    const rssXml = generateRSSFeed(articles, request.url);
+    // Generate RSS XML
+    const rssXml = generateRSSFeed(articles);
 
     // Return RSS feed with proper headers for SEO and caching
     return new NextResponse(rssXml, {

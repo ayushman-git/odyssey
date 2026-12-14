@@ -1,5 +1,7 @@
 import React from "react";
+import Link from "next/link";
 import { Meow_Script } from "next/font/google";
+import { AUTHOR_NAME } from "@/data/site";
 import { cormorant } from "@/lib/fonts/cormorant";
 
 const meowScript = Meow_Script({
@@ -59,11 +61,13 @@ function HeroBanner() {
         <span className="text-xs tracking-[0.16em] font-mono text-gray-400 dark:text-gray-500 uppercase">
           Written by
         </span>{" "}
-        <span
-          className={`${meowScript.className} text-xl md:text-2xl text-gray-600 dark:text-gray-300`}
+        <Link
+          href="/"
+          rel="author"
+          className={`${meowScript.className} text-xl md:text-2xl text-gray-600 dark:text-gray-300 hover:text-black dark:hover:text-white transition-colors`}
         >
-          Ayushman
-        </span>
+          {AUTHOR_NAME}
+        </Link>
       </div>
     </header>
   );

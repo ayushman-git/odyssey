@@ -4,22 +4,18 @@ import React from "react";
 import { scrollToSectionWithId } from "@/utils/index.js";
 
 export default function HomeContent() {
-  const handleResumeClick = () => {
-    window.open("/ayushman_resume.pdf", "_blank");
-  };
-
   return (
     <>
       {/* Hero Section */}
       <div className="relative z-10 flex flex-col h-[80vh] justify-center">
         <div>
-          <p className="text-gray-400 font-medium mb-4 opacity-0 animate-[fadeInUp_500ms_ease-out_forwards]">
-            Hello, I'm
-          </p>
-          <h1
-            className="text-white text-4xl md:text-5xl lg:text-6xl font-bold mb-8 opacity-0 animate-[fadeInUp_500ms_ease-out_120ms_forwards]"
-          >
-            Full-Stack Engineer
+          <h1>
+            <span className="block text-gray-400 font-medium mb-4 opacity-0 animate-[fadeInUp_500ms_ease-out_forwards]">
+              Hello, I'm Ayushman Gupta
+            </span>{" "}
+            <span className="block text-white text-4xl md:text-5xl lg:text-6xl font-bold mb-8 opacity-0 animate-[fadeInUp_500ms_ease-out_120ms_forwards]">
+              Full-Stack Engineer
+            </span>
           </h1>
           <p className="text-gray-300 text-xl md:text-2xl max-w-2xl mb-10 md:leading-relaxed opacity-0 animate-[fadeInUp_500ms_ease-out_240ms_forwards]">
             Crafting elegant frontends, architecting robust backends, and
@@ -50,9 +46,11 @@ export default function HomeContent() {
               </span>
             </button>
 
-            <button
+            <a
+              href="/ayushman_resume.pdf"
+              target="_blank"
+              rel="noopener"
               className="group relative bg-transparent border border-gray-600 py-3 px-8 rounded-md hover:border-white transition-colors duration-300 opacity-0 animate-[fadeInUp_500ms_ease-out_420ms_forwards]"
-              onClick={handleResumeClick}
             >
               <span className="flex items-center text-white font-medium">
                 <span>Resume</span>
@@ -71,7 +69,7 @@ export default function HomeContent() {
                   />
                 </svg>
               </span>
-            </button>
+            </a>
           </div>
         </div>
       </div>

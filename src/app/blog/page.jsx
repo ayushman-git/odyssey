@@ -1,25 +1,28 @@
 import { getArticles } from "@/lib/posts";
 import BlogLayout from "@/components/BlogLayout";
-import { generatePageMetadata } from "@/utils";
+import JsonLd from "@/components/JsonLd";
+import { absoluteUrl, authorRef, breadcrumbSchema, websiteRef } from "@/data/site";
+import { getCoverSize } from "@/lib/coverSize";
+import { articlePath, generatePageMetadata, toIsoDate } from "@/utils";
 
 export const revalidate = 3600; // Revalidate this page every hour
 export const dynamic = 'force-static'; // Force static generation
 export const fetchCache = 'force-cache'; // Cache all fetch requests
 
-// Use the utility function to generate metadata
+const TITLE = "Odyssey Blog";
+const DESCRIPTION =
+  "Odyssey is Ayushman Gupta's blog: devlogs, technical guides and case studies on software, space and how everyday technology works.";
+
 export async function generateMetadata() {
-  // Use a cache key to avoid re-fetching articles
-  const articles = getArticles();
-  const activePosts = articles.filter((article) => !article.disabled);
-  const firstArticleImage = activePosts.length > 0 && activePosts[0].cover_img 
-    ? activePosts[0].cover_img 
-    : '/cover.jpg'; // Fallback to a default image
+  const latest = getArticles().find((article) => !article.disabled);
+  const image = latest?.cover_img || "/cover.jpg";
 
   return generatePageMetadata({
-    title: "Blog | Ayushman Gupta",
-    description: "Read articles and insights by Ayushman Gupta on web development, design, and technology.",
-    image: firstArticleImage,
-    url: "/blog"
+    title: TITLE,
+    description: DESCRIPTION,
+    image,
+    imageSize: await getCoverSize(image),
+    path: "/blog/",
   });
 }
 
@@ -34,28 +37,27 @@ export default async function BlogPage() {
   // Pre-compute article types on server for better performance
   const articleTypes = ["All", ...new Set(activePosts.map(article => article.type))];
 
-  const blogJsonLd = {
-    "@context": "https://schema.org",
+  const blogSchema = {
     "@type": "Blog",
-    "name": "Ayushman Gupta's Blog",
-    "description": "Articles and insights on web development, design, and technology by Ayushman Gupta",
-    "url": "https://ayushman.dev/blog",
-    "author": {
-      "@type": "Person",
-      "name": "Ayushman Gupta",
-      "url": "https://ayushman.dev"
-    }
+    "@id": `${absoluteUrl("/blog")}#blog`,
+    name: "Odyssey",
+    description: DESCRIPTION,
+    url: absoluteUrl("/blog"),
+    inLanguage: "en",
+    isPartOf: websiteRef,
+    author: authorRef,
+    blogPost: activePosts.map((article) => ({
+      "@type": "BlogPosting",
+      headline: article.title,
+      url: absoluteUrl(articlePath(article)),
+      datePublished: toIsoDate(article.date),
+      author: authorRef,
+    })),
   };
-  
+
   return (
     <>
-      <script
-        id="blog-schema"
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(blogJsonLd)
-        }}
-      />
+      <JsonLd graph={[blogSchema, breadcrumbSchema([["Home", "/"], ["Blog", "/blog"]])]} />
       <BlogLayout
         initialArticles={activePosts}
         featuredArticle={featuredArticle}

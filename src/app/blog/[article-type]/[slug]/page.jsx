@@ -1,12 +1,21 @@
 import Image from "next/image";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { getArticle, getArticles } from "@/lib/posts";
 import { getCoverSize } from "@/lib/coverSize";
 import { cormorant } from "@/lib/fonts/cormorant";
 import { BLUR_DATA_URLS } from "@/data/constants";
+import JsonLd from "@/components/JsonLd";
+import { AUTHOR_NAME, absoluteUrl, authorRef, breadcrumbSchema, websiteRef } from "@/data/site";
 import CustomMDX from "@/components/mdx/mdx-remote";
-import { convertToSlug, formatDateString, generatePageMetadata } from "@/utils/index.js";
+import {
+  articlePath,
+  convertToSlug,
+  formatDateString,
+  generatePageMetadata,
+  plainText,
+  toIsoDate,
+} from "@/utils/index.js";
 import { extractHeadingsFromMDX } from "@/utils/extractHeadings";
 import { formatReadingTime } from "@/utils/readingTime";
 import { Meow_Script } from "next/font/google";
@@ -32,18 +41,19 @@ export async function generateStaticParams() {
 }
 
 export async function generateMetadata({ params }) {
-  const { slug, 'article-type': articleType } = await params;
+  const { slug } = await params;
   const article = await getArticle(slug);
-  if (!article) return {};
+  if (!article) return { title: "Page not found" };
   const { title, cover_img, introduction, date } = article;
 
   return generatePageMetadata({
     title,
-    description: introduction || `Read ${title} by Ayushman Gupta on Odyssey blog.`,
+    description: introduction ? plainText(introduction) : `Read ${title} by ${AUTHOR_NAME} on Odyssey.`,
     image: cover_img,
-    type: 'article',
-    url: `/blog/${articleType}/${slug}`,
-    date
+    imageSize: await getCoverSize(cover_img),
+    type: "article",
+    path: articlePath(article),
+    date,
   });
 }
 
@@ -51,6 +61,9 @@ export default async function Page({ params }) {
   const { slug, 'article-type': articleType } = await params;
   const article = await getArticle(slug);
   if (!article) notFound();
+  // The slug alone finds the article, so any other category in the URL would
+  // serve a duplicate page.
+  if (articleType !== convertToSlug(article.type)) permanentRedirect(articlePath(article));
   const {
     title,
     cover_img,
@@ -64,7 +77,7 @@ export default async function Page({ params }) {
   } = article;
   const formattedDate = formatDateString(date);
   const coverSize = await getCoverSize(cover_img);
-  const shareUrl = `https://ayushman.dev/blog/${articleType}/${slug}`;
+  const shareUrl = absoluteUrl(articlePath(article));
 
   const headings = showAside ? extractHeadingsFromMDX(fileContent) : [];
   const usesStreamingDemos =
@@ -80,38 +93,27 @@ export default async function Page({ params }) {
     fileContent.includes("<DSKYPanel") ||
     fileContent.includes("<AGCClockComparison");
 
-  const articleJsonLd = {
-    "@context": "https://schema.org",
+  const articleSchema = {
     "@type": "BlogPosting",
-    "headline": title,
-    "image": [cover_img],
-    "datePublished": date,
-    "dateModified": date,
-    "author": {
-      "@type": "Person",
-      "name": "Ayushman Gupta",
-      "url": "https://ayushman.dev"
-    },
-    "publisher": {
-      "@type": "Person",
-      "name": "Ayushman Gupta",
-      "logo": {
-        "@type": "ImageObject",
-        "url": "https://ayushman.dev/favicon-32x32.png"
-      }
-    },
-    "description": introduction || `Article about ${title} by Ayushman Gupta`
+    "@id": `${shareUrl}#article`,
+    headline: title,
+    description: introduction ? plainText(introduction) : undefined,
+    image: absoluteUrl(cover_img),
+    url: shareUrl,
+    mainEntityOfPage: shareUrl,
+    datePublished: toIsoDate(date),
+    inLanguage: "en",
+    articleSection: type,
+    isPartOf: websiteRef,
+    author: authorRef,
+    publisher: authorRef,
   };
 
   return (
     <>
       <ReadProgressBar />
-      <script
-        id="article-schema"
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(articleJsonLd)
-        }}
+      <JsonLd
+        graph={[articleSchema, breadcrumbSchema([["Home", "/"], ["Blog", "/blog"], [title, articlePath(article)]])]}
       />
 
       <div className="w-full bg-white dark:bg-black">
@@ -143,14 +145,18 @@ export default async function Page({ params }) {
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
             <div className="flex items-center gap-2.5">
               <div className="w-5 h-px bg-gray-300 dark:bg-white/30" />
-              <p className={`${meowScript.className} text-[1.15rem] text-gray-800 dark:text-white/80 leading-none`}>
-                Ayushman
-              </p>
+              <Link
+                href="/"
+                rel="author"
+                className={`${meowScript.className} text-[1.15rem] text-gray-800 dark:text-white/80 hover:text-black dark:hover:text-white transition-colors leading-none`}
+              >
+                {AUTHOR_NAME}
+              </Link>
             </div>
             <div className="w-px h-3.5 bg-gray-200 dark:bg-white/20 hidden sm:block" />
-            <span className="text-[11px] font-mono text-gray-500 dark:text-white/45 tracking-wide">
+            <time dateTime={toIsoDate(date)} className="text-[11px] font-mono text-gray-500 dark:text-white/45 tracking-wide">
               {formattedDate}
-            </span>
+            </time>
             {readingTime && (
               <>
                 <div className="w-px h-3.5 bg-gray-200 dark:bg-white/20 hidden sm:block" />

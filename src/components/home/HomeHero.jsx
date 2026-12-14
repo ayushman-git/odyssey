@@ -28,9 +28,9 @@ export default function HomeHero() {
   }, []);
 
   const logoElement = (
-    <h1 className={`${meowScript.className} text-white text-3xl leading-[43px] font-normal`}>
+    <p className={`${meowScript.className} text-white text-3xl leading-[43px] font-normal`}>
       Ayushman
-    </h1>
+    </p>
   );
 
   return (

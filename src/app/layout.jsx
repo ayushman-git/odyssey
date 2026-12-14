@@ -4,6 +4,17 @@ import CustomThemeProvider from "@/lib/CustomThemeProvider";
 import GoogleAnalytics from "@/lib/GoogleAnalyticsProvider";
 import { SpeedInsights } from '@vercel/speed-insights/next';
 import { Analytics } from '@vercel/analytics/next';
+import JsonLd from "@/components/JsonLd";
+import {
+  AUTHOR_NAME,
+  SITE_DESCRIPTION,
+  SITE_TITLE,
+  SITE_URL,
+  X_HANDLE,
+  absoluteUrl,
+  personSchema,
+  websiteSchema,
+} from "@/data/site";
 
 const inter = Inter({
   subsets: ["latin"], 
@@ -11,17 +22,18 @@ const inter = Inter({
   style: ["normal"], // Optional: include italic if needed
 });
 
+// No canonical here: child pages inherit it, and any page without its own would
+// tell search engines it is a copy of the home page.
 export const metadata = {
-  metadataBase: new URL("https://ayushman.dev"),
+  metadataBase: new URL(SITE_URL),
   title: {
-    default: 'Ayushman Gupta | Fullstack Engineer',
-    template: '%s | Ayushman Gupta'
+    default: SITE_TITLE,
+    template: `%s | ${AUTHOR_NAME}`,
   },
-  description: 'Personal portfolio and blog of Ayushman Gupta, a developer and designer specializing in web development and creative solutions.',
-  keywords: ['Ayushman Gupta', 'developer', 'designer', 'portfolio', 'web development', 'blog', 'software engineer', 'frontend developer', 'UI/UX designer'],
-  authors: [{ name: 'Ayushman Gupta', url: 'https://ayushman.dev' }],
-  creator: 'Ayushman Gupta',
-  publisher: 'Ayushman Gupta',
+  description: SITE_DESCRIPTION,
+  authors: [{ name: AUTHOR_NAME, url: absoluteUrl("/") }],
+  creator: AUTHOR_NAME,
+  publisher: AUTHOR_NAME,
   robots: {
     index: true,
     follow: true,
@@ -35,54 +47,28 @@ export const metadata = {
   openGraph: {
     type: 'website',
     locale: 'en_US',
-    url: 'https://ayushman.dev/',
-    title: 'Ayushman Gupta | Fullstack Engineer',
-    description: 'Personal portfolio and blog of Ayushman Gupta, a developer and designer specializing in web development and creative solutions.',
-    siteName: 'Ayushman Gupta',
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+    siteName: AUTHOR_NAME,
     images: [
       {
         url: '/cover.jpg',
         width: 1004,
         height: 1004,
-        alt: 'Ayushman Gupta Portfolio',
+        alt: AUTHOR_NAME,
       },
     ],
   },
   twitter: {
     card: 'summary',
-    title: 'Ayushman Gupta | Fullstack Engineer',
-    description: 'Personal portfolio and blog of Ayushman Gupta, a developer and designer specializing in web development and creative solutions.',
+    creator: X_HANDLE,
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
     images: ['/cover.jpg'],
-    creator: '@ayushman_gupta',
-  },
-  alternates: {
-    canonical: 'https://ayushman.dev',
-    languages: {
-      'en-US': 'https://ayushman.dev',
-    },
-    types: {
-      'application/rss+xml': '/api/rss',
-    },
   },
 };
 
 export default function RootLayout({ children }) {
-  const personJsonLd = {
-    "@context": "https://schema.org",
-    "@type": "Person",
-    "name": "Ayushman Gupta",
-    "url": "https://ayushman.dev",
-    "sameAs": [
-      "https://github.com/ayushman-git",
-      "https://www.linkedin.com/in/ayushman-git/",
-      "https://www.behance.net/duoro",
-      "https://medium.com/@duoro"
-    ],
-    "jobTitle": "Fullstack Engineer",
-    "alumniOf": "G.D. Goenka University",
-    "knowsAbout": ["Frontend Engineer", "Fullstack Engineer", "Web Development", "UI/UX Design", "JavaScript", "React", "Next.js"]
-  };
-
   return (
     <html
       lang="en"
@@ -114,15 +100,9 @@ export default function RootLayout({ children }) {
           rel="alternate" 
           type="application/rss+xml" 
           title="Ayushman Gupta's Blog RSS Feed" 
-          href="/api/rss" 
+          href="/api/rss/"
         />
-        <script 
-          id="schema-person"
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify(personJsonLd)
-          }}
-        />
+        <JsonLd graph={[websiteSchema, personSchema]} />
       </head>
       <body className={`${inter.className} bg-white dark:bg-black min-h-screen`}>
         <GoogleAnalytics />
