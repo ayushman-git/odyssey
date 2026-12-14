@@ -1,6 +1,6 @@
 # Odyssey
 
-Odyssey is the source for [ayushman.dev](https://ayushman.dev), a personal portfolio, writing space, and small publishing system built with Next.js. The site is not just a static portfolio: it includes MDX articles, article search and filtering, RSS generation, newsletter signup and delivery, Resend webhook handling, Supabase-backed article views and reactions, Spotify status, structured SEO metadata, and a collections section.
+Odyssey is the source for [ayushman.dev](https://ayushman.dev), a personal portfolio, writing space, and small publishing system built with Next.js. The site is not just a static portfolio: it includes MDX articles, article search and filtering, RSS generation, newsletter signup and delivery, Resend webhook handling, Spotify status, structured SEO metadata, and a collections section.
 
 The project is intentionally content-first. Portfolio pages, articles, projects, collections, and interactive article demos all live in the same codebase so the site can behave like a personal website without needing a separate CMS.
 
@@ -8,7 +8,7 @@ The project is intentionally content-first. Portfolio pages, articles, projects,
 
 - Portfolio homepage with hero, about/contact, projects, stack visualization, and footer sections.
 - MDX blog system powered by files in `src/content`.
-- Article listing, featured article selection, filtering, search, reading time, table of contents, progress bar, reactions, and view counts.
+- Article listing, featured article selection, filtering, search, reading time, table of contents, and progress bar.
 - Custom MDX components for richer technical writing and article-specific interactive demos.
 - Collections page for books, movies, shows, games, or other personal catalog data.
 - Newsletter subscription API backed by Supabase and Resend.
@@ -24,7 +24,7 @@ The project is intentionally content-first. Portfolio pages, articles, projects,
 - React
 - MDX through `@next/mdx` and `next-mdx-remote`
 - Tailwind CSS
-- Supabase for newsletter subscribers, article views, and reactions
+- Supabase for newsletter subscribers
 - Resend for transactional and newsletter email
 - Fuse.js for client-side article search
 - Framer Motion, D3, Three.js, React Three Fiber, and XYFlow for visual and interactive pieces
@@ -67,8 +67,6 @@ API routes:
 | `/api/rss` | `GET` | Generates the RSS feed |
 | `/api/newsletter/subscribe` | `POST` | Subscribes an email and sends the welcome email |
 | `/api/webhook` | `POST` | Receives Resend delivery and bounce events |
-| `/api/views/[slug]` | `GET`, `POST` | Reads or increments article views |
-| `/api/reactions/[slug]` | `GET`, `POST` | Reads or increments article reactions |
 | `/api/spotify` | `GET` | Returns Spotify listening data when configured |
 
 ## Getting Started
@@ -189,24 +187,6 @@ https://your-domain.com/api/webhook
 Configure it in Resend for bounce events. The handler marks bounced subscribers in Supabase so future newsletter sends can skip them. More detail lives in `WEBHOOK_SETUP.md`.
 
 For production, add signature verification before relying on webhook payloads as trusted input.
-
-## Supabase Functions
-
-Article views and reactions use Supabase RPC calls from the API routes:
-
-```text
-increment_view(p_slug)
-increment_reaction(p_slug, p_reaction)
-```
-
-The routes read from:
-
-```text
-article_views
-article_reactions
-```
-
-`POST` tracking is skipped outside production, so local development will read counts but will not increment them.
 
 ## Scripts
 
