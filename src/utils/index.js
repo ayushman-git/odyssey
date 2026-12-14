@@ -50,12 +50,13 @@ export const plainText = (str) => str.replace(/[*`]/g, "").replace(/\s+/g, " ").
 
 // Metadata for the blog index and article pages. Next.js replaces the layout's
 // openGraph and twitter objects whole, so every field is set here.
-export const generatePageMetadata = ({ title, description, image, imageSize, type = "website", path, date }) => {
+// searchTitle replaces the headline in search results only; shared links keep it.
+export const generatePageMetadata = ({ title, searchTitle, description, image, imageSize, type = "website", path, date, updated }) => {
   const url = absoluteUrl(path);
   const fullTitle = `${title} | ${AUTHOR_NAME}`;
 
   return {
-    title,
+    title: searchTitle || title,
     description,
     alternates: { canonical: url },
     openGraph: {
@@ -68,6 +69,7 @@ export const generatePageMetadata = ({ title, description, image, imageSize, typ
       images: [{ url: image, ...imageSize, alt: title }],
       ...(type === "article" && {
         publishedTime: toIsoDate(date),
+        modifiedTime: toIsoDate(updated || date),
         authors: [absoluteUrl("/")],
       }),
     },

@@ -11,6 +11,7 @@ import LagBars from "../ArticleBased/Seqora/LagBars";
 import ModelTimeline from "../ArticleBased/Seqora/ModelTimeline";
 import PreviewableImage from "../PreviewableImage";
 import MDXImageWrapper from "../MDXImageWrapper";
+import RemoteImage from "./RemoteImage";
 import rehypeLazyImages from "@/lib/rehypeLazyImages";
 import {
   AdaptiveBitrateDemo,
@@ -70,6 +71,7 @@ export default function CustomMDX(props) {
         ...components,
         ...(customComponents || {}),
         Figcaption,
+        RemoteImage,
         Block,
         ...streamingComponents,
         ...agcComponents,

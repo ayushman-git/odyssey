@@ -43,7 +43,7 @@ export const Typography = {
     }
 
     return (
-      <code className="px-2 py-1 mx-1 rounded bg-gray-100 dark:bg-gray-800 text-gray-800 dark:text-gray-200 font-mono text-sm border border-gray-200 dark:border-gray-700">
+      <code className="px-2 py-1 mx-1 rounded [overflow-wrap:anywhere] bg-gray-100 dark:bg-gray-800 text-gray-800 dark:text-gray-200 font-mono text-sm border border-gray-200 dark:border-gray-700">
         {children}
       </code>
     );

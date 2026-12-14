@@ -79,6 +79,7 @@ const WhatImListeningTo = ({ variant = "default" }) => {
         if (!response.ok) throw new Error('Failed to fetch Spotify data');
 
         const data = await response.json();
+        if (data.configured === false) return;
         setSpotifyData(data);
 
         localStorage.setItem(cacheKey, JSON.stringify(data));

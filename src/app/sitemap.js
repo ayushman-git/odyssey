@@ -4,14 +4,15 @@ import { articlePath, toIsoDate } from "@/utils/index.js";
 
 export default function sitemap() {
   const articles = getArticles().filter((article) => !article.disabled);
+  const lastModified = ({ date, updated }) => toIsoDate(updated || date);
 
   return [
     { url: absoluteUrl("/") },
-    // Articles come newest first, so the first one dates the index.
-    { url: absoluteUrl("/blog"), lastModified: articles[0] && toIsoDate(articles[0].date) },
+    // The index lists every article, so it is as fresh as the latest change.
+    { url: absoluteUrl("/blog"), lastModified: articles.map(lastModified).sort().at(-1) },
     ...articles.map((article) => ({
       url: absoluteUrl(articlePath(article)),
-      lastModified: toIsoDate(article.date),
+      lastModified: lastModified(article),
     })),
   ];
 }

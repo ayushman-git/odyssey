@@ -140,6 +140,9 @@ introduction: Short article summary used in listings and metadata.
 Article behavior:
 
 - `date` is parsed as `DD-MM-YYYY`.
+- `updated` (optional, `DD-MM-YYYY`) shows an "Updated" date and tells search engines the article changed. Set it for real content changes, not typos.
+- `seo_title` (optional) replaces the headline in the search title; the page and shared links keep `title`.
+- `seo_description` (optional) is the search and share description. Without it, `introduction` is used. Keep it under about 155 characters.
 - `type` controls the blog category and the generated article URL segment.
 - `hidden: true` removes the article from public listings.
 - `disabled: true` keeps the article out of active blog views.

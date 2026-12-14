@@ -21,7 +21,8 @@ export default function MDXImageWrapper({ children }) {
     setModalState({
       isOpen: true,
       // The raw attribute keeps local images relative, which next/image needs.
-      src: img.getAttribute('src'),
+      // RemoteImage records the original, since its src is the optimiser's URL.
+      src: img.dataset.fullSrc || img.getAttribute('src'),
       alt: img.alt || 'Image preview',
     });
   };

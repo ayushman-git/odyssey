@@ -17,7 +17,7 @@ export const Heading = {
         </a>
         <Link2 
           href={`#${underscoreDelimiter(children)}`} 
-          className="text-gray-400 dark:text-gray-500 opacity-0 group-hover:opacity-100 transition-all duration-300 absolute -right-7 top-1/2 -translate-y-1/2" 
+          className="text-gray-400 dark:text-gray-500 hidden md:block opacity-0 group-hover:opacity-100 transition-all duration-300 absolute -right-7 top-1/2 -translate-y-1/2" 
           size={18}
         />
       </h2>

@@ -58,10 +58,8 @@ export async function GET() {
   try {
     const { clientId, clientSecret, refreshToken } = getSpotifyEnv();
     if (!clientId || !clientSecret || !refreshToken) {
-      return NextResponse.json(
-        { error: 'Spotify credentials not configured' },
-        { status: 500 }
-      );
+      // Expected in local development: the widget stays hidden, nothing is logged.
+      return NextResponse.json({ configured: false });
     }
 
     const accessToken = await getAccessToken(clientId, clientSecret, refreshToken);

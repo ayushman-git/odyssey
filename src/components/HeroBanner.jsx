@@ -47,7 +47,7 @@ function HeroBanner() {
               {i > 0 && (
                 <span className="text-gray-300 dark:text-gray-600 text-sm">&middot;</span>
               )}
-              <span className="text-xs tracking-[0.16em] font-mono text-gray-400 dark:text-gray-500 uppercase">
+              <span className="text-xs tracking-[0.16em] font-mono text-gray-500 dark:text-gray-400 uppercase">
                 {tag}
               </span>
             </React.Fragment>
@@ -58,7 +58,7 @@ function HeroBanner() {
 
       {/* Byline */}
       <div className="text-center mt-5 motion-safe:animate-[fadeIn_600ms_ease-out_600ms_both]">
-        <span className="text-xs tracking-[0.16em] font-mono text-gray-400 dark:text-gray-500 uppercase">
+        <span className="text-xs tracking-[0.16em] font-mono text-gray-500 dark:text-gray-400 uppercase">
           Written by
         </span>{" "}
         <Link

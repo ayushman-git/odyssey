@@ -40,20 +40,26 @@ export async function generateStaticParams() {
     .map((a) => ({ 'article-type': convertToSlug(a.type), slug: a.slug }));
 }
 
+// Introductions open the story; search results need to say what the page covers.
+const articleDescription = ({ seo_description, introduction }) =>
+  seo_description || (introduction ? plainText(introduction) : undefined);
+
 export async function generateMetadata({ params }) {
   const { slug } = await params;
   const article = await getArticle(slug);
   if (!article) return { title: "Page not found" };
-  const { title, cover_img, introduction, date } = article;
+  const { title, seo_title, cover_img, date, updated } = article;
 
   return generatePageMetadata({
     title,
-    description: introduction ? plainText(introduction) : `Read ${title} by ${AUTHOR_NAME} on Odyssey.`,
+    searchTitle: seo_title,
+    description: articleDescription(article) || `Read ${title} by ${AUTHOR_NAME} on Odyssey.`,
     image: cover_img,
     imageSize: await getCoverSize(cover_img),
     type: "article",
     path: articlePath(article),
     date,
+    updated,
   });
 }
 
@@ -71,6 +77,7 @@ export default async function Page({ params }) {
     type,
     fileContent,
     date,
+    updated,
     showAside,
     introduction,
     readingTime,
@@ -97,11 +104,12 @@ export default async function Page({ params }) {
     "@type": "BlogPosting",
     "@id": `${shareUrl}#article`,
     headline: title,
-    description: introduction ? plainText(introduction) : undefined,
+    description: articleDescription(article),
     image: absoluteUrl(cover_img),
     url: shareUrl,
     mainEntityOfPage: shareUrl,
     datePublished: toIsoDate(date),
+    dateModified: toIsoDate(updated || date),
     inLanguage: "en",
     articleSection: type,
     isPartOf: websiteRef,
@@ -120,7 +128,7 @@ export default async function Page({ params }) {
         {/* Title block in the reading column, set like the index card */}
         <header className="max-w-3xl mx-auto px-6 sm:px-8 pt-8 sm:pt-20">
           <nav
-            className="flex items-center gap-2 text-[11px] font-mono tracking-widest uppercase text-gray-400 dark:text-white/40"
+            className="flex items-center gap-2 text-[11px] font-mono tracking-widest uppercase text-gray-500 dark:text-white/50"
             aria-label="Breadcrumb"
           >
             <Link href="/blog" className="hover:text-black dark:hover:text-white/90 transition-colors">
@@ -154,13 +162,21 @@ export default async function Page({ params }) {
               </Link>
             </div>
             <div className="w-px h-3.5 bg-gray-200 dark:bg-white/20 hidden sm:block" />
-            <time dateTime={toIsoDate(date)} className="text-[11px] font-mono text-gray-500 dark:text-white/45 tracking-wide">
+            <time dateTime={toIsoDate(date)} className="text-[11px] font-mono text-gray-500 dark:text-white/50 tracking-wide">
               {formattedDate}
             </time>
+            {updated && (
+              <>
+                <div className="w-px h-3.5 bg-gray-200 dark:bg-white/20 hidden sm:block" />
+                <span className="text-[11px] font-mono text-gray-500 dark:text-white/50 tracking-wide">
+                  Updated <time dateTime={toIsoDate(updated)}>{formatDateString(updated)}</time>
+                </span>
+              </>
+            )}
             {readingTime && (
               <>
                 <div className="w-px h-3.5 bg-gray-200 dark:bg-white/20 hidden sm:block" />
-                <span className="text-[11px] font-mono text-gray-500 dark:text-white/45 tracking-wide">
+                <span className="text-[11px] font-mono text-gray-500 dark:text-white/50 tracking-wide">
                   {formatReadingTime(readingTime)}
                 </span>
               </>
@@ -177,6 +193,7 @@ export default async function Page({ params }) {
             height={coverSize.height}
             quality={85}
             priority
+            fetchPriority="high"
             placeholder="blur"
             blurDataURL={BLUR_DATA_URLS.COVER_IMG}
             alt={`Cover image for article: ${title}`}
@@ -237,7 +254,7 @@ export default async function Page({ params }) {
                 <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-5">
                   <Link
                     href="/blog"
-                    className="group inline-flex items-center gap-2.5 text-[11px] font-mono tracking-widest text-gray-400 hover:text-black dark:hover:text-white transition-colors uppercase"
+                    className="group inline-flex items-center gap-2.5 text-[11px] font-mono tracking-widest text-gray-500 dark:text-gray-400 hover:text-black dark:hover:text-white transition-colors uppercase"
                   >
                     <svg
                       className="w-3.5 h-3.5 transition-transform group-hover:-translate-x-1"
@@ -250,7 +267,7 @@ export default async function Page({ params }) {
                     Back to Odyssey
                   </Link>
 
-                  <div className="flex items-center gap-3 text-[11px] font-mono text-gray-400 dark:text-gray-500 uppercase tracking-widest">
+                  <div className="flex items-center gap-3 text-[11px] font-mono text-gray-500 dark:text-gray-400 uppercase tracking-widest">
                     <span className="capitalize">{type}</span>
                     <span className="opacity-30">·</span>
                     <span>{formattedDate}</span>

@@ -17,7 +17,7 @@ const bearings = [
   { azimuth: 30, name: "Blog", href: "/blog" },
 ];
 
-const captionClass = "font-mono text-[10px] uppercase tracking-[0.2em] text-white/45";
+const captionClass = "font-mono text-[10px] uppercase tracking-[0.2em] text-white/50";
 const gutterClass = "px-6 md:px-16 lg:px-24";
 
 const observerTime = new Intl.DateTimeFormat("en-GB", {
@@ -77,7 +77,7 @@ function SameSky() {
     <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 font-mono text-[11px] uppercase tracking-[0.16em]">
       {rows.map(([label, value]) => (
         <div key={label} className="contents">
-          <dt className="text-white/40">{label}</dt>
+          <dt className="text-white/50">{label}</dt>
           <dd className="tabular-nums text-white/80">{value}</dd>
         </div>
       ))}

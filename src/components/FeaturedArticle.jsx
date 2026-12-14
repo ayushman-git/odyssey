@@ -81,6 +81,7 @@ export default function FeaturedArticle({ article }) {
                 src={article.cover_img}
                 fill
                 priority
+                fetchPriority="high"
                 sizes="(max-width: 768px) 100vw, 50vw"
                 placeholder="blur"
                 className="object-cover group-hover:scale-[1.03] transition-transform duration-700"

@@ -36,7 +36,7 @@ export default function ArticleCard({ details }) {
           )}
         </div>
         <div className="p-6 md:p-8">
-          <span className="text-xs font-mono tracking-[0.16em] uppercase text-gray-400 dark:text-gray-500">
+          <span className="text-xs font-mono tracking-[0.16em] uppercase text-gray-500 dark:text-gray-400">
             In Development
           </span>
           <h3
@@ -75,7 +75,7 @@ export default function ArticleCard({ details }) {
           <span className="text-xs font-mono tracking-[0.16em] uppercase text-gray-600 dark:text-gray-400 group-hover:text-black dark:group-hover:text-white transition-colors duration-200">
             {details.type}
           </span>
-          <div className="flex items-center gap-2 text-xs font-mono text-gray-500 dark:text-gray-500">
+          <div className="flex items-center gap-2 text-xs font-mono text-gray-500 dark:text-gray-400">
             {details.readingTime && (
               <>
                 <span>{formatReadingTime(details.readingTime)}</span>

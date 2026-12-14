@@ -1,7 +1,6 @@
 import "./globals.css";
 import { Inter } from "next/font/google";
 import CustomThemeProvider from "@/lib/CustomThemeProvider";
-import GoogleAnalytics from "@/lib/GoogleAnalyticsProvider";
 import { SpeedInsights } from '@vercel/speed-insights/next';
 import { Analytics } from '@vercel/analytics/next';
 import JsonLd from "@/components/JsonLd";
@@ -77,7 +76,6 @@ export default function RootLayout({ children }) {
       style={{ scrollBehavior: "smooth" }}
     >
       <head>
-        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <link
           rel="apple-touch-icon"
           sizes="180x180"
@@ -105,7 +103,6 @@ export default function RootLayout({ children }) {
         <JsonLd graph={[websiteSchema, personSchema]} />
       </head>
       <body className={`${inter.className} bg-white dark:bg-black min-h-screen`}>
-        <GoogleAnalytics />
         <Analytics />
         <SpeedInsights />
         <div className="relative z-10">

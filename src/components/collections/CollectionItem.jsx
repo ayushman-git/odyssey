@@ -25,7 +25,6 @@ export default function CollectionItem({ item, category }) {
               sizes="(max-width: 768px) 100px, 140px"
               className="object-cover"
               onError={() => setImageError(true)}
-              unoptimized
             />
           ) : (
             <div className="flex items-center justify-center h-full bg-gray-100 text-gray-500 text-4xl">
